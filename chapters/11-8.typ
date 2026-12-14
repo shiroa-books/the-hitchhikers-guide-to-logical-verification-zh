@@ -44,52 +44,46 @@ ad-hoc Boilerplate
 ```txt
 theorem repeat'_example :
     Even 4 ∧ Even 7 ∧ Even 3 ∧ Even 0 :=
-  by
+by
     repeat' apply And.intro
     repeat' apply Even.add_two
 ```
 
 在第一个 #[#strong[repeat']] 行之后，证明状态包含四个目标:
 
-```txt
-⊢ Even 4       ⊢ Even 7       ⊢ Even 3       ⊢ Even 0
-```
+$tack.r$ Even 4 $tack.r$ Even 7 $tack.r$ Even 3 $tack.r$ Even 0
 
 请注意，所有的合取项都消失了。第二个 #[#strong[repeat']] 重复应用定理 #[#strong[Even.add\_two: ∀k, Even k → Even \(k + 2\)]]，留下了这些目标:
 
-```txt
-⊢ Even 0       ⊢ Even 1       ⊢ Even 1       ⊢ Even 0
-```
+$tack.r$ Even 0 $tack.r$ Even 1 $tack.r$ Even 1 $tack.r$ Even 0
 
 第一个和最后一个目标很烦人，因为它们对应于定理 #[#strong[Even.zero]]。我们可以在应用 #[#strong[Even.add\_two]] 失败时尝试应用 #[#strong[Even.zero]] 来证明它们。这可以通过以下方式实现:
 
-```ocaml
+```txt
 theorem repeat'_first_example :
     Even 4 ∧ Even 7 ∧ Even 3 ∧ Even 0 :=
-  by
+by
     repeat' apply And.intro
     repeat'
-      first
-      | apply Even.add_two
-      | apply Even.zero
+        first
+        | apply Even.add_two
+        | apply Even.zero
 ```
 
 = 8.1. 策略组合子 <1>
 
 策略组合子 #[#strong[first | tactic]]1 #[#strong[| ⋯ | tactic]]n 首先尝试执行其第一个参数#[#strong[tactic]]1。如果失败，则尝试 #[#strong[tactic]]2，依此类推。如果所有指定的策略都失败，则整个组合子也会失败。在上面的示例中，我们还剩两个无法证明的目标:
 
-```txt
-⊢ Even 1                 ⊢ Even 1
-```
+$tack.r$ Even 1 $tack.r$ Even 1
 
 下一个组合子 #[#strong[all\_goals tactic]] 在每个目标上恰好调用一次策略。该组合子仅在 #[#strong[tactic]] 在「所有」目标上都成功时才成功。在下面的示例中它会失败，因为 #[#strong[Even.add\_two]] 无法应用于目标 #[#strong[⊢ Even 0]]:
 
-```txt
+```python
 theorem all_goals_example :
     Even 4 ∧ Even 7 ∧ Even 3 ∧ Even 0 :=
-  by
+by
     repeat' apply And.intro
-    all_goals apply Even.add_two -- fails
+    all_goals apply Even.add_two   -- fails
 ```
 
 为了忽略 #[#strong[tactic]] 的失败，我们可以将其包装在 #[#strong[try]] 组合子中:
@@ -97,96 +91,93 @@ theorem all_goals_example :
 ```txt
 theorem all_goals_try_example :
     Even 4 ∧ Even 7 ∧ Even 3 ∧ Even 0 :=
-  by
+by
     repeat' apply And.intro
     all_goals try apply Even.add_two
 ```
 
-```txt
-⊢ Even 2       ⊢ Even 5       ⊢ Even 1       ⊢ Even 0
-```
+$tack.r$ Even 2 $tack.r$ Even 5 $tack.r$ Even 1 $tack.r$ Even 0
 
 结构 #[#strong[try tactic]] 等价于 #[#strong[first | tactic | skip]]，其中 #[#strong[skip]] 是一个不做任何事情就成功的策略。因此 #[#strong[try tactic]] 总是成功。一个相关的策略是 #[#strong[done]]:如果没有剩余目标则成功，否则失败。
 
 另一个变体是 #[#strong[any\_goals tactic]] 组合子。它尝试在每个目标上调用一次#[#strong[tactic]]，但与 #[#strong[all\_goals]] 不同，只要 #[#strong[tactic]] 在#[#strong[任何]]目标上成功，它就会成功。示例
 
 ```txt
- theorem any_goals_example :
-     Even 4 ∧ Even 7 ∧ Even 3 ∧ Even 0 :=
-   by
-     repeat' apply And.intro
-     any_goals apply Even.add_two
+theorem any_goals_example :
+    Even 4 ∧ Even 7 ∧ Even 3 ∧ Even 0 :=
+    by
+    repeat' apply And.intro
+    any_goals apply Even.add_two
+
 结果状态为
 ```
 
 
-$ sans(F E v e n) 7 quad sans(F E v e n) 3 $
+$ tack.r "Even 7" quad tack.r "Even 3" $
 
 
-```txt
-⊢ Even 2       ⊢ Even 5       ⊢ Even 1        ⊢ Even 0
-```
+$tack.r$ Even 2 $tack.r$ Even 5 $tack.r$ Even 1 $tack.r$ Even 0
 
 这与前一个示例中的状态相同。通常，区别在于 #[#strong[any\_goals tactic]] 可能会失败，而 #[#strong[all\_goals try tactic]] 总是成功。
 
-有时我们希望除非能完全证明一个目标，否则不去管它。组合子 $sans(r o l v e) | sans(t a c t i c _ ( 1 ))$ $| dots | ( t a c t i c ) _ ( frak( n ) )$ 首先尝试执行其第一个参数 $mono(t a c t i c _ ( 1 ))$ 。如果这未能证明目标，则尝试 #[#strong[tactic]]2，依此类推。如果所有指定的策略都未能证明目标，则整个组合子失败。（将此行为与 $( f i r s t ) | ( t a c t i c _ ( 1 ) ) | dots.c | ( t a c t i c _ ( n ) )$ 的行为进行比较，后者只要求指定的策略之一成功，而不要求证明目标。）考虑这个示例:
+有时我们希望除非能完全证明一个目标，否则不去管它。组合子 solve | tactic₁ | … | tactic$""_(n)$ 首先尝试执行其第一个参数 tactic₁ 。如果这未能证明目标，则尝试 #[#strong[tactic]]2，依此类推。如果所有指定的策略都未能证明目标，则整个组合子失败。（将此行为与 first | tactic\$\_1\$ | ... | tactic\$\_n\$ 的行为进行比较，后者只要求指定的策略之一成功，而不要求证明目标。）考虑这个示例:
 
-```txt
+```python
 theorem any_goals_solve_repeat_first_example :
     Even 4 ∧ Even 7 ∧ Even 3 ∧ Even 0 :=
-  by
+by
     repeat' apply And.intro
     any_goals
-      solve
-      | repeat'
-          first
-          | apply Even.add_two
-          | apply Even.zero
+        solve
+        | repeat'
+            first
+            | apply Even.add_two
+            | apply Even.zero
 ```
 
 第一个和第四个目标已被证明，剩下的两个无法证明的目标与定理陈述中的完全一致:
 
 请注意，#[#strong[repeat']] 组合子可能会导致无限循环。考虑这个示例:
 
-```txt
+```python
 theorem repeat'_Not_example :
     ¬ Even 1 :=
-  by repeat' apply Not.intro
+    by repeat' apply Not.intro
 ```
 
-#[#strong[Not.intro]] 规则是 $( ? sans(a) -> sans(F a l s e) ) -> not ? sans(a)$ ，因此它应用一次将目标转换为 ⊢ #[#strong[Even 1 → False]]。由于 #[#strong[¬ ?a]] 被定义为 #[#strong[?a → False]]，该规则再次应用，再次产生相同的目标。该策略会发生死循环。
+#[#strong[Not.intro]] 规则是 #[#strong[\(?a → False\) → ¬?a]] ，因此它应用一次将目标转换为 ⊢ #[#strong[Even 1 → False]]。由于 #[#strong[¬ ?a]] 被定义为 #[#strong[?a → False]]，该规则再次应用，再次产生相同的目标。该策略会发生死循环。
 
 最后，「#[#strong[继而]]」运算符 #[#strong[\<;\>]] 可用于连接两个策略。左侧在第一个目标上执行。右侧在产生的每个子目标上执行（但不在原始的第二个、第三个等目标上执行）。因此，我们可以这样写
 
-```txt
+```typescript
 by
-  induction n <;>
-    aesop
+    induction n <;>
+        aesop
 ```
 
 而非更冗长的版本
 
 ```txt
 by
-  induction n with
-  | zero       => aesop
-  | succ n' ih => aesop
+    induction n with
+    | zero          => aesop
+    | succ n' ih => aesop
 ```
 
 = 8.2 宏 <section>
 
 让我们通过将自定义策略编码为宏，来进行一些实际的元编程。该策略体现了我们在上面的 #[#strong[solve]] 示例中硬编码的行为:
 
-```ocaml
+```txt
 macro "intro_and_even" : tactic =>
-  ' (tactic|
-      (repeat' apply And.intro
-       any_goals
-         solve
-         | repeat'
-             first
-             | apply Even.add_two
-             | apply Even.zero))
+  '(tactic|
+    (repeat' apply And.intro
+      any_goals
+        solve
+          | repeat'
+            first
+            | apply Even.add_two
+            | apply Even.zero))
 ```
 
 第一行将 #[#strong[intro\_and\_even]] 声明为属于 #[#strong[tactic语法范畴]]的宏。在其余行中，' #[#strong[\(tactic| tactic\)]] 结构将指定的策略 #[#strong[tactic]] 嵌入到宏中。策略本身是使用标准语法指定的。
@@ -196,7 +187,7 @@ macro "intro_and_even" : tactic =>
 ```txt
 theorem intro_and_even_example :
     Even 4 ∧ Even 7 ∧ Even 3 ∧ Even 0 :=
-  by
+by
     intro_and_even
 ```
 
@@ -205,25 +196,24 @@ theorem intro_and_even_example :
 #[#strong[⊢ Even 3]]
 
 ```txt
- def traceGoals : TacticM Unit :=
-   do
-     logInfo m!"Lean version {Lean.versionString}"
-     logInfo "All goals:"
-     let goals ← getUnsolvedGoals
-     logInfo m!"{goals}"
-     match goals with
-     | []    => return
-      _ :: _ =>
-       logInfo "First goal's target:"
-       let target ← getMainTarget
-       logInfo m!"{target}"
+def traceGoals : TacticM Unit :=
+    do
+        logInfo m!"Lean version {Lean.versionString}"
+        logInfo "All goals:"
+        let goals ← getUnsolvedGoals
+        logInfo m!"{goals}"
+        match goals with
+        | []      => return
+        | _ :: _ =>
+            logInfo "First goal's target:"
+            let target ← getMainTarget
+            logInfo m!"{target}")
 
- elab "trace_goals" : tactic =>
-   traceGoals
-这段代码有许多有趣的特性：
-第一行声明了一个类型为 TacticM Unit 的函数 traceGoals ⸺ 这是返回
- Unit（一个基数为 1 的平凡类型）的策略类型。注意，元编程函数的定义使用
- 了与任何 Lean 函数相同的语法。
+    elab "trace_goals" : tactic =>
+        traceGoals
+
+这段代码有许多有趣的特性:
+第一行声明了一个类型为 TacticM Unit 的函数 traceGoals——这是返回 Unit（一个基数为 1 的平凡类型）的策略类型。注意，元编程函数的定义使用了与任何 Lean 函数相同的语法。
 ```
 
 = 8.3 元编程单子 <section>
@@ -259,7 +249,7 @@ theorem intro_and_even_example :
 ```txt
 theorem Even_18_and_Even_20 (α : Type) (a : α) :
     Even 18 ∧ Even 20 :=
-  by
+by
     apply And.intro
     trace_goals
     intro_and_even
@@ -273,12 +263,12 @@ All goals:
 [case left
 α : Type
 a : α
-⊢ Even 18
-
- case right
+← Even 18
+,
+case right
 α : Type
 a : α
-⊢ Even 20]
+← Even 20]
 First goal's target:
 Even 18
 ```
@@ -286,9 +276,9 @@ Even 18
 虽然 Lean 使用熟悉的 #[#strong[C ⊢ P]] 语法显示目标，但它们实际上是元变量。上述程序中使用的常量具有以下类型:
 
 ```txt
-          logInfo : MessageData → TacticM Unit
+logInfo : MessageData → TacticM Unit
 getUnsolvedGoals : TacticM (List MVarId)
-   getMainTarget : TacticM Expr
+    getMainTarget : TacticM Expr
 ```
 
 其中 #[#strong[MessageData]] 代表消息，#[#strong[MVarId]] 代表元变量标识符，而 #[#strong[Expr]] 代表项。
@@ -297,22 +287,22 @@ getUnsolvedGoals : TacticM (List MVarId)
 
 我们的第一个较大的示例实现了一个 #[#strong[hypothesis]] 策略，它像预定义的 #[#strong[assumption]]策略一样，寻找正确类型（即正确的命题）的假设，并应用它来证明目标:
 
-```txt
+```ocaml
 def hypothesis : TacticM Unit :=
   withMainContext
     (do
-       let target ← getMainTarget
-       let lctx ← getLCtx
-       for ldecl in lctx do
-         if ! LocalDecl.isImplementationDetail ldecl
-   then
-           let eq ← isDefEq (LocalDecl.type ldecl)
-   target
-           if eq then
-             let goal ← getMainGoal
-             MVarId.assign goal (LocalDecl.toExpr ldecl)
-             return
-       failure)
+      let target ← getMainTarget
+      let lctx ← getLCtx
+      for ldecl in lctx do
+        if ! LocalDecl.isImplementationDetail ldecl
+    then
+      let eq ← isDefEq (LocalDecl.type ldecl)
+    target
+      if eq then
+        let goal ← getMainGoal
+        MVarId.assign goal (LocalDecl.toExpr ldecl)
+        return
+      failure)
 
 elab "hypothesis" : tactic =>
   hypothesis
@@ -331,9 +321,9 @@ elab "hypothesis" : tactic =>
 ```txt
 theorem hypothesis_example {α : Type} {p : α → Prop} {a
     : α}
-      (hpa : p a) :
+    (hpa : p a) :
     p a :=
-  by hypothesis
+by hypothesis
 ```
 
 如果我们添加追踪，那么可以看到在找到匹配的假设 #[#strong[hpa]] 并成功应用之前，会依次尝试 α、p 和 a。
@@ -341,14 +331,14 @@ theorem hypothesis_example {α : Type} {p : α → Prop} {a
 该示例使用了以下新常量:
 
 ```txt
-                          getLCtx : TacticM LocalContext
+getLCtx : TacticM LocalContext
 LocalDecl.isImplementationDetail : LocalDecl → Bool
-                          isDefEq : Expr → Expr → TacticM Bool
-                   LocalDecl.type : LocalDecl → Expr
-                      getMainGoal : TacticM MVarId
-                    MVarId.assign : MVarId → Expr → TacticM Unit
-                 LocalDecl.toExpr : LocalDecl → Expr
-                failure {α : Type} : TacticM α
+    isDefEq : Expr → Expr → TacticM Bool
+    LocalDecl.type : LocalDecl → Expr
+        getMainGoal : TacticMMVarId
+        MVarId.assign : MVarId → Expr → TacticM Unit
+    LocalDecl.toExpr : LocalDecl → Expr
+failure {α : Type} : TacticM α
 ```
 
 = 8.5 表达式 <1>
@@ -363,22 +353,22 @@ Expression Term元编程框架围绕着#[#strong[表达式]]（或项）的类�
 
 ```txt
 inductive Expr : Type where
-  | const : Name → List Level → Expr
-  | sort   : Level → Expr
-  | fvar   : FVarId → Expr
-  | mvar   : MVarId → Expr
-  | app    : Expr → Expr → Expr
-  | lam    : Name → Expr → Expr → BinderInfo → Expr
+  | const    : Name → List Level → Expr
+  | sort     : Level → Expr
+  | fvar     : FVarId → Expr
+  | mvar     : MVarId → Expr
+  | app     : Expr → Expr → Expr
+  | lam     : Name → Expr → Expr → BinderInfo → Expr
 ```
 
 ```txt
-| bvar : Nat → Expr
-| forallE : Name → Expr → Expr → BinderInfo → Expr
-| letE : Name → Expr → Expr → Expr → Bool →
- Expr
-| lit    : Literal → Expr
-| mdata : MData → Expr → Expr
-| proj   : Name → Nat → Expr → Expr
+| bvar      : Nat → Expr
+| forallE  : Name → Expr → Expr → BinderInfo → Expr
+| letE     : Name → Expr → Expr → Expr → Bool →
+    Expr
+| lit      : Literal → Expr
+| mdata   : MData → Expr → Expr
+| proj     : Name → Nat → Expr → Expr
 ```
 
 让我们来看看主要的构造子:
@@ -392,9 +382,8 @@ inductive Expr : Type where
 #[#strong[Expr.mvar id]] 代表元变量，即带问号的变量 #[#strong[?m]]。#[#strong[id]] 参数是该元变量的唯一标识符。
 
 ```txt
-Expr.app t u 代表函数 t 应用于参数 u。例如，
- Expr.app (Expr.const ' Nat.succ ' [] (Expr.const ' ' Nat.zero
-  []) 代表 Nat.succ Nat.zero。
+- Expr.app t u 代表函数 t 应用于参数 u。例如，
+Expr.app (Expr.const ''Nat.succ [](Expr.const ''Nat.zero[]) 代表 Nat.succ Nat.zero。
 ```
 
 #[#strong[Expr.lam name σ t bi]] 代表匿名函数（或 λ-表达式）。#[#strong[name]] 参数是绑定变量的名称，σ 参数是绑定变量的类型，t 参数是函数体，而 #[#strong[bi]] 参数存储该变量是显式 #[#strong[\( \)]]、隐式 #[#strong[{ }]] 还是类型类 #[#strong[\[ \]]] 参数。
@@ -404,55 +393,55 @@ Expr.app t u 代表函数 t 应用于参数 u。例如，
 因此，
 
 ```txt
-Expr.lam ' x (Expr.const ' ' Nat []) (Expr.bvar 0)
-  BinderInfo.default
+Expr.lam 'x (Expr.const ''Nat [])(Expr.bvar 0)
+    BinderInfo.default
 ```
 
 代表 #[#strong[fun x : ℕ ↦ x]]，而
 
 ```txt
-Expr.lam ' x (Expr.const ' Nat []) '
-  (Expr.lam ' y (Expr.const ' Nat []) (Expr.bvar 1) '
-     BinderInfo.default)
-  BinderInfo.default
+Expr.lam 'x (Expr.const ''Nat [])
+    (Expr.lam 'y (Expr.const ''Nat []) (Expr.bvar1)
+        BinderInfo.default)
+    BinderInfo.default
 ```
 
 ```verilog
 theorem abc_a (a b c : Prop) (h : a ∧ b ∧ c) :
     a :=
-  And.left h
+    And.left h
 
 theorem abc_b (a b c : Prop) (h : a ∧ b ∧ c) :
     b :=
-  And.left (And.right h)
+    And.left (And.right h)
 
 theorem abc_bc (a b c : Prop) (h : a ∧ b ∧ c) :
     b ∧ c :=
-  And.right h
+    And.right h
 
 theorem abc_c (a b c : Prop) (h : a ∧ b ∧ c) :
     c :=
-  And.right (And.right h)
+    And.right (And.right h)
 ```
 
 ```txt
-         Expr.forallE dummy (Expr.const ' ' Nat [])
-           (Expr.const ' Bool []) BinderInfo.default
-代表 ℕ → Bool。
+Expr.forallE 'dummy (Expr.const 'Nat [])
+(Expr.const 'Bool []) BinderInfo.default
+代表 N → Bool。
 ```
 
 = 8.6. 第二个示例: 一个合取式分解策略 <section>
 
 ```txt
-代表 fun x y : ℕ ↦ x。
+代表 fun x y : N ↦ x。
 ```
 
 ep n en #[#strong[Expr.forallE name σ τ bi]] 代表可能#[#strong[依值]]的函数类型。#[#strong[name]] 参数是绑定变量的名称，σ 参数是定义域类型，τ 参数是结果类型，而 #[#strong[bi]] 与上述 #[#strong[Expr.lam]]相同。例如，
 
 ```txt
-Expr.forallE ' n (Expr.const ' ' Nat [])
-  (Expr.app (Expr.const ' ' Even []) (Expr.bvar 0))
-  BinderInfo.default
+Expr.forallE 'n (Expr.const ''Nat [])
+    (Expr.app (Expr.const ''Even []) (Expr.bvar 0))
+    BinderInfo.default
 ```
 
 代表 #[#strong[\(n : ℕ\) → Even n]]（也写成 #[#strong[∀n : ℕ, Even n]]），而
@@ -467,27 +456,27 @@ Expr.forallE ' n (Expr.const ' ' Nat [])
 
 ```txt
 partial def destructAndExpr (hP : Expr) : TacticM Bool
-   :=
-  withMainContext
+    :=
+    withMainContext
     (do
-       let target ← getMainTarget
-       let P ← inferType hP
-       let eq ← isDefEq P target
-       if eq then
-         let goal ← getMainGoal
-         MVarId.assign goal hP
-         return true
-       else
-         match Expr.and? P with
-         | Option.none        => return false
-         | Option.some (Q, R) =>
-           let hQ ← mkAppM ' ' And.left #[hP]
-           let success ← destructAndExpr hQ
-           if success then
-             return true
-           else
-             let hR ← mkAppM ' ' And.right #[hP]
-             destructAndExpr hR)
+        let target ← getMainTarget
+        let P ← inferType hP
+        let eq ← isDefEq P target
+        if eq then
+            let goal ← getMainGoal
+            MVarId.assign goal hP
+            return true
+        else
+            match Expr.and? P with
+            | Option.none          => return false
+            | Option.some (Q, R) =>
+                let hQ ← mkAppM ''And.left #[hP]
+                let success ← destructAndExpr hQ
+                if success then
+                    return true
+                else
+                    let hR ← mkAppM ''And.right #[hP]
+                    destructAndExpr hR)
 ```
 
 与 #[#strong[hypothesis]] 一样，我们将整个 #[#strong[do]] 块传递给 #[#strong[withMainContext]] 函数。这确保了 #[#strong[inferType]] 和 #[#strong[isDefEq]] 在正确的局部语境中运行。
@@ -505,11 +494,11 @@ partial def destructAndExpr (hP : Expr) : TacticM Bool
 ```txt
 def destructAnd (name : Name) : TacticM Unit :=
   withMainContext
-    (do
-       let h ← getFVarFromUserName name
-       let success ← destructAndExpr h
-       if ! success then
-         failure)
+  (do
+    let h ← getFVarFromUserName name
+    let success ← destructAndExpr h
+    if ! success then
+      failure)
 ```
 
 ```txt
@@ -524,33 +513,33 @@ elab "destruct_and" h:ident : tactic =>
 ```txt
 theorem abc_a_again (a b c : Prop) (h : a ∧ b ∧ c) :
     a :=
-  by destruct_and h
+by destruct_and h
 ```
 
 ```txt
 theorem abc_b_again (a b c : Prop) (h : a ∧ b ∧ c) :
     b :=
-  by destruct_and h
+by destruct_and h
 ```
 
 ```txt
 theorem abc_bc_again (a b c : Prop) (h : a ∧ b ∧ c) :
     b ∧ c :=
-  by destruct_and h
+by destruct_and h
 ```
 
 ```txt
 theorem abc_c_again (a b c : Prop) (h : a ∧ b ∧ c) :
     c :=
-  by destruct_and h
+by destruct_and h
 ```
 
 上述元程序中使用了以下新常量:
 
 ```txt
-           inferType : Expr → TacticM Expr
-           Expr.and? : Expr → Option (Expr × Expr)
-              mkAppM : Name → Array Expr → TacticM Expr
+inferType : Expr → TacticM Expr
+Expr.and? : Expr → Option (Expr × Expr)
+    mkAppM : Name → Array Expr → TacticM Expr
 getFVarFromUserName : Name → TacticM Expr
 ```
 
@@ -560,11 +549,12 @@ getFVarFromUserName : Name → TacticM Expr
 
 第一步是一个函数 #[#strong[isTheorem]]，如果声明是公理或定理，它返回 #[#strong[true]]，否则返回 #[#strong[false]]:
 
-```txt
+```scala
 def isTheorem : ConstantInfo → Bool
   | ConstantInfo.axiomInfo _ => true
-  | ConstantInfo.thmInfo _ => true
-  | _                       => false
+  | ConstantInfo.thmInfo _   => true
+  | _
+    => false
 ```
 
 我们将使用此函数来过滤掉我们不感兴趣的声明。
@@ -621,7 +611,7 @@ declaration has metavariables
 
 ```txt
 def proveUsingTheorem (name : Name) : TacticM Unit :=
-  andThenOnSubgoals (applyConstant name) hypothesis
+    andThenOnSubgoals (applyConstant name) hypothesis
 ```
 
 最后，我们准备好审阅主函数了:
@@ -634,19 +624,19 @@ def proveDirect : TacticM Unit :=
     setGoals [goal]
     let env ← getEnv
     for (name, info)
-        in SMap.toList (Environment.constants env) do
+      in SMap.toList (Environment.constants env) do
       if isTheorem info && ! ConstantInfo.isUnsafe info
-   then
-        try
+    then
+      try
 ```
 
 ```txt
-      proveUsingTheorem name
-      logInfo m!"Proved directly by {name}"
-      setGoals (List.tail origGoals)
-      return
-    catch _ =>
-      continue
+proveUsingTheorem name
+logInfo m!"Proved directly by {name}"
+setGoals (List.tail origGoals)
+return
+catch _ =>
+continue
 failure
 ```
 
@@ -659,20 +649,20 @@ elab "prove_direct" : tactic =>
 
 下面是该策略的实际应用:
 
-```txt
-theorem Nat.symm (x y : ℕ) (h : x = y) :
+```python
+theorem Nat.symm (x y : N) (h : x = y) :
     y = x :=
-  by prove_direct
+by prove_direct
 ```
 
 这将打印「Proved directly by symm」。
 
 该消息很有帮助，因为我们可以直接应用指定的定理，而无需依赖相对较慢的#[#strong[prove\_direct]] 策略。具体来说，我们可以结合#[#strong[hypothesis]] 来应用定理 #[#strong[symm]]，如下所示:
 
-```txt
-theorem Nat.symm_manual (x y : ℕ) (h : x = y) :
+```python
+theorem Nat.symm_manual (x y : N) (h : x = y) :
     y = x :=
-  by
+by
     apply symm
     hypothesis
 ```
@@ -681,18 +671,18 @@ theorem Nat.symm_manual (x y : ℕ) (h : x = y) :
 
 = 8.8. 杂项策略 <section>
 
-```scala
+```txt
 mkConstWithFreshMVarLevels : Name → TacticM Expr
-             liftMetaTactic : (MVarId → MetaM (List MVarId)) →
-                             TacticM Unit
-               MVarId.apply : MVarId → Expr → MetaM (List MVarId)
-                   getGoals : TacticM (List MVarId)
-                   setGoals : List MVarId → TacticM Unit
-          MVarId.isAssigned : MVarId → TacticM Bool
-                     getEnv : TacticM Environment
-                SMap.toList : ConstMap → List (Name × ConstantInfo)
-     Environment.constants : Environment → ConstMap
-     ConstantInfo.isUnsafe : ConstantInfo → Bool
+    liftMetaTactic : (MVarId → MetaM(List MVarId)) →
+        TacticM Unit
+    MVarId.apply : MVarId → Expr → MetaM(List MVarId)
+        getGoals : TacticM(List MVarId)
+        setGoals : List MVarId → TacticM Unit
+    MVarId.isAssigned : MVarId → TacticM Bool
+        getEnv : TacticM Environment
+    SMap.toList : ConstMap → List (Name × ConstantInfo)
+Environment.constants : Environment → ConstMap
+ConstantInfo.isUnsafe : ConstantInfo → Bool
 ```
 
 至此，我们对 #[#strong[prove\_direct]] 的审阅就结束了。在 #[#strong[mathlib]] 中也有一个类似的策略，名为 #[#strong[apply?]]。

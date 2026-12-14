@@ -19,7 +19,7 @@
     - #chapter("chapters/10-7.typ")[7\. 带作用的编程]
     - #chapter("chapters/11-8.typ")[8\. 元编程]
     - #chapter("chapters/12-9.typ")[9\. 操作语义]
-    - #chapter("chapters/13-chapter.typ")[霍尔逻辑]
+    - #chapter("chapters/13-10.typ")[10\. 霍尔逻辑]
     - #chapter("chapters/14-11.typ")[11\. 指称语义]
     - #chapter("chapters/15-12.typ")[12\. 数学的逻辑基础]
     - #chapter("chapters/16-13.typ")[13\. 基本数学结构]

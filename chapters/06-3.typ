@@ -30,7 +30,7 @@ Natural Deduction
 你可能熟悉的另一种表达证明的格式是#[#strong[自然演绎]]。下面给出了对应于上述证明的自然演绎推导:
 
 
-$ frac(frac(sans(F a) -> sans(b) quad sans(F a), sans(F b) -> sans(c)), sans(F c))( -> ) sans(E) $
+$ h l i n e tack.r a -> b quad tack.r a \ h l i n e tack.r b -> c quad tack.r b \ h l i n e tack.r c -> E $
 
 
 Forward Proof Backward Proof从上往下读时，该推导对应于#[#strong[正向证明]]；从下往上读时，它对应于#[#strong[逆向证明]]。
@@ -43,16 +43,16 @@ Forward Proof Backward Proof从上往下读时，该推导对应于#[#strong[正
 
 为了让事情更具体，请考虑以下 Lean 示例:
 
-```txt
-theorem fst_of_two_props :
+```python
+theorem fst_of_twoprops :
     ∀a b : Prop, a → b → a :=
-  by
+by
     intro a b
     intro ha hb
     apply ha
 ```
 
-请注意，蕴含箭头 → 是右结合的；这意味着 #[#strong[a → b → a]] 与 #[#strong[a → \(b → a\)]] 相同。直观地说，该陈述的意思是 $Gamma _ ( sans(a) )$ 蕴含了 b 蕴含 a」，或者等价地，「a 和 b 蕴含a」。
+请注意，蕴含箭头 → 是右结合的；这意味着 #[#strong[a → b → a]] 与 #[#strong[a → \(b → a\)]] 相同。直观地说，该陈述的意思是 Γa 蕴含了 b 蕴含 a」，或者等价地，「a 和 b 蕴含a」。
 
 我们将逐行审阅这个证明。
 
@@ -61,7 +61,7 @@ Keyword Tactic Mode Tactic#[#strong[关键字 by]] 表示我们进入了#[#stron
 如果我们将光标置于 #[#strong[by]] 关键字上，Visual Studio Code 会报告当前的目标仅仅是原始定理的陈述:
 
 
-$ tack.r mono(V a b) : mono(P r o p) , sans(a) -> sans(b) -> sans(a) $
+$ tack.r forall a b: "Prop", a -> b -> a $
 
 
 接下来的策略
@@ -73,7 +73,7 @@ $ tack.r mono(V a b) : mono(P r o p) , sans(a) -> sans(b) -> sans(a) $
 告诉 Lean 固定两个#[#strong[自由变量 a]] 和 b，它们对应于同名的两个#[#strong[绑定变量]]。该策略模仿了数学家在纸上的工作方式:为了证明一个 ∀ 量化的命题，只需证明该命题对于绑定变量的某些任意但固定的值成立即可。目标变为:
 
 
-$ ( sans(a) ) ~ ( sans(b) ) : ( sans(P r o p) ) tack.r ( sans(a) ) -> ( sans(b) ) -> ( sans(a) ) $
+$ "ab": op("Prop") tack.r a -> b -> a $
 
 
 其中命题 a 和 b 在目标的#[#strong[局部语境]]（即 ⊢ 符号左侧）中声明。我们通常为自由变量使用与绑定变量相同的名称，正如这里所做的，但这并不是强制性的。通常，使用唯一的名称并避免遮蔽现有变量是良好的做法。
@@ -82,14 +82,16 @@ $ ( sans(a) ) ~ ( sans(b) ) : ( sans(P r o p) ) tack.r ( sans(a) ) -> ( sans(b) 
 
 #[#strong[intro]] 策略不仅限于量化变量。在我们的证明脚本中，
 
-$mono(i n t r o) quad sans(h a) quad sans(h b)$
+```txt
+intro ha hb
+```
 
 告诉 Lean 将（来自 #[#strong[a → b →]] 的）前提 a 和 b 移至局部语境，并称这些假设为 #[#strong[ha]]和 #[#strong[hb]]。
 
 事实上，为了证明一个蕴含式，只需将其左侧作为假设，并证明其右侧即可。于是目标变为:
 
 
-$ sans(a) sans(b) : sans(P r o p) m a t h i n n e r ( , ) sans(h a) : sans(a) m a t h i n n e r ( , ) sans(h b) : sans(b) tack.r sans(a) $
+$ "ab:Prop,ha:a,hb:b" tack.r "a" $
 
 
 习惯上会在假设名称前加前缀 h。
@@ -115,13 +117,13 @@ apply ha
 回到 Lean 证明，我们可以通过将变量和假设声明为定理的参数，来避免调用#[#strong[intro]]，如下所示:
 
 ```txt
-theorem fst_of_two_props_params (a b : Prop) (ha : a) (
-   hb : b) :
+theorem fst_of_twoprops_params (a b : Prop) (ha : a) (
+  hb : b) :
     a :=
   by apply ha
 ```
 
-$mono(i n t r o) [ mono("名字") _ ( 1 ) dots.h mono("名字") _ ( sans(n) ) ]$
+intro \[名字 $""_(1)$ ... 名字 $""_(n)$ \]
 
 目标是:
 
@@ -137,7 +139,7 @@ a b : Prop, ha : a, hb : b ⊢ a
 theorem prop_comp (a b c : Prop) (hab : a → b) (hbc : b
     → c) :
     a → c :=
-  by
+by
     intro ha
     apply hbc
     apply hab
@@ -223,7 +225,7 @@ Reduction
 ```txt
 theorem And_swap (a b : Prop) :
     a ∧ b → b ∧ a :=
-  by
+by
     intro hab
     apply And.intro
     apply And.right
@@ -238,7 +240,7 @@ theorem And_swap (a b : Prop) :
 
 ```txt
 And.intro : ?a → ?b → ?a ∧ ?b
- And.left : ?a ∧ ?b → ?a
+    And.left : ?a ∧ ?b → ?a
 And.right : ?a ∧ ?b → ?b
 ```
 
@@ -252,14 +254,16 @@ Instantiate Target其中问号（?）表示可以被#[#strong[实例化]]的变�
 
 问号也可能出现在目标中。它们表示可以任意#[#strong[实例化]]的变量。在上面的证明过程中，在 #[#strong[apply And.right]] 策略之后，我们得到了目标:
 
-$sans(a b) : sans(P r o p) , sans(h a b) : sans(a) and sans(b) tack.r sans(? l e f t) . sans(a) and sans(b)$
+```txt
+a b : Prop, hab : a ∧ b ⊢ ?left.a ∧ b
+```
 
 其中 #[#strong[?left.a]] 是一个#[#strong[元变量]]。策略 #[#strong[exact hab]] 将（目的中的）#[#strong[?left.a]] 与（#[#strong[hab]] Unification中的）a 进行匹配。这种通过实例化变量使两个项在语法上等价的过程称为#[#strong[合一]]。Matching#[#strong[匹配]]是合一的一种特殊情况，即其中一个项不包含变量，如本例所示。
 
 顺便提一下，每当元变量出现在目标中时，还会出现额外的子目标，每个元变量的类型也会作为一个子目标（例如 #[#strong[⊢ Prop]]）。这些令人困惑的子目标仅仅是一个提醒，说明我们需要用正确类型的项来实例化这些元变量。我们通常可以忽略这些子目标。一旦元变量被实例化（通常是在我们解决另一个子目标时），其相关的子目标也会随之消失。
 
 ```txt
-UnificationUp to Computation
+Unification Up to Computation
 ```
 
 在 Lean 中，#[#strong[合一]]是在#[#strong[计算等价]]的意义下进行的。例如，项 #[#strong[\(fun x ↦ ?m\) a]] 和b 可以通过取#[#strong[?m := b]] 来合一，因为 #[#strong[\(fun x ↦ b\) a]] 和 b 在 β-转换的意义下是语法相等的。
@@ -269,11 +273,11 @@ UnificationUp to Computation
 ```python
 theorem And_swap_braces :
     ∀a b : Prop, a ∧ b → b ∧ a :=
-  by
+by
     intro a b hab
     apply And.intro
-     exact And.right hab
-     exact And.left hab
+        • exact And.right hab
+        • exact And.left hab
 ```
 
 该定理的陈述方式有所不同，将 a 和 b 作为 ∀ 量化变量，而不是定理的参数。Intro从逻辑上讲，这是等价的，但在证明中我们必须在 #[#strong[hab]] 之外额外#[#strong[引入 a]] 和 b。
@@ -284,47 +288,51 @@ theorem And_swap_braces :
 
 在下一个例子中，我们使用并置来实例化 ∀ 量词:
 
-```txt
-theorem f5_if (h : ∀n : ℕ, f n = n) :
+```python
+theorem f5_if (h : ∀n : N, f n = n) :
     f 5 = 5 :=
-  by exact h 5
+by exact h 5
 ```
 
-如果 h 是定理 #[#strong[∀n, f n = n]]，那么 h 5 就是定理 f $5 = 5 _ ( circle.tiny )$ Disjunction
+如果 h 是定理 #[#strong[∀n, f n = n]]，那么 h 5 就是定理 f $5 = 5_( circle.tiny )$ Disjunction
 
 #[#strong[析取]]（∨）的引入规则和消去规则如下:
 
-$( ) & ( ( ) mono(O r "_" i n l : forall b : P r o p "," ? a -> ? a or b) ) ( ) & ( ( ) mono(O r "_" i n r : forall b : P r o p "," ? a -> b or ? a) ) ( ) & ( ( ) mono(O r "_" e l i m : ? a or ? b -> ( ? a -> ? c ) -> ( ? b -> ? c ) -> ? c) )$
+```txt
+Or.inl : ∀b : Prop, ?a → ?a v b
+Or.inr : ∀b : Prop, ?a → b v ?a
+Or.elim : ?a v ?b → (?a → ?c) → (?b → ?c) → ?c
+```
 
-#[#strong[Or.inl]]（「左侧引入」）和 #[#strong[Or.inr]]（「右侧引入」）中的 ∀ 量词可以通过简单的Juxtaposition#[#strong[并置]]，将定理名称应用于我们要实例化的值来直接实例化。因此，#[#strong[Or.inl False]] 对Forward应于定理 $? sans(a) -> ? sans(a) or sans(F a l s e) " 。 "$ 。这就是#[#strong[正向]]风格。
+#[#strong[Or.inl]]（「左侧引入」）和 #[#strong[Or.inr]]（「右侧引入」）中的 ∀ 量词可以通过简单的Juxtaposition#[#strong[并置]]，将定理名称应用于我们要实例化的值来直接实例化。因此，#[#strong[Or.inl False]] 对Forward应于定理 #[#strong[?a → ?a ∨ False]]。 。这就是#[#strong[正向]]风格。
 
-或者，我们可以在形如… #[#strong[⊢ c ∨ d]] 的目标上调用 $sans(a p p l y) _ ( u n d e r s e t ( sans(B a c k w a r d) )( sans(O r . i n l . o) ) )$ 这会设置定理中的 $? a : = c$ ，以及#[#strong[b := d]]。新的子目标是 $dots.c tack.r sans(C) _ ( 0 )$ 这就是#[#strong[逆向]]风格。
+或者，我们可以在形如… #[#strong[⊢ c ∨ d]] 的目标上调用 #[#strong[apply Or.inl]]. Backward 这会设置定理中的 ?a := c ，以及b := d。新的子目标是 ... $tack.r C_( circle.tiny )$ 这就是#[#strong[逆向]]风格。
 
 #[#strong[Or.inl]] 和 #[#strong[Or.inr]] 都是#[#strong[不安全]]的:如果您应用了两者中错误的一个，或者在证明中过早地应用了其中任何一个，您可能会得到一个不可证明的子目标。如果您考虑可证明的目标 #[#strong[⊢ True ∨ False]]，就可以很容易地看到这一点:#[#strong[apply Or.inr]]会产生不可证明的子目标 #[#strong[⊢ False]]。
 
-#[#strong[Or.elim]] 规则乍一看可能违反直觉。本质上，它指出如果我们有 #[#strong[a ∨ b]]，那么为了证明任意的 c，只需证明在 a 成立时 c 成立，以及在 b 成立时 c 成立即可。您可以将 $( ? a -> ? c ) -> ( ? b -> ? c ) -> ? c$ 看作是一个巧妙的技巧，仅使用蕴含来表达析取的含义。Equivalenc
+#[#strong[Or.elim]] 规则乍一看可能违反直觉。本质上，它指出如果我们有 #[#strong[a ∨ b]]，那么为了证明任意的 c，只需证明在 a 成立时 c 成立，以及在 b 成立时 c 成立即可。您可以将 #[#strong[\(?a → ?c\) → \(?b → ?c\) → ?c]] 看作是一个巧妙的技巧，仅使用蕴含来表达析取的含义。Equivalenc
 
 #[#strong[等价]]（↔）的引入规则和消去规则如下:
 
 ```txt
 Iff.intro : (?a → ?b) → (?b → ?a) → (?a ↔ ?b)
-   Iff.mp : (?a ↔ ?b) → ?a → ?b
-  Iff.mpr : (?a ↔ ?b) → ?b → ?a
+    Iff.mp : (?a ↔ ?b) → ?a → ?b
+    Iff.mpr : (?a ↔ ?b) → ?b → ?a
 ```
 
 Existential Quantification#[#strong[存在量化]]（∃）的引入规则和消去规则如下:
 
 ```txt
-Exists.intro : ∀w, (?P w → (∃x, ?P x))
- Exists.elim : (∃x, ?P x) → (∀a, ?P a → ?c) → ?c
+Exists.intro : ∀w, (?Pw → (∃x, ?Px))
+Exists.elim : (∃x, ?Px) → (∀a, ?Pa → ?c) → ?c
 ```
 
 Witness Instantiate ∃ 的引入规则可以用于为一个存在量词提供一个#[#strong[证据]]进行#[#strong[实例化]]⸺ 证据是使量词的主体为真的值。例如:
 
-```python
+```txt
 theorem Exists_double_iden :
-    ∃n : ℕ, double n = n :=
-  by
+    ∃n : N, double n = n :=
+by
     apply Exists.intro 0
     rfl
 ```
@@ -336,7 +344,7 @@ theorem Exists_double_iden :
 对于真（#[#strong[True]]），只有一个引入规则:
 
 
-$ ( ~ T r u e . i n t r o : T r u e ) $
+$ "True.intro:True" $
 
 
 Hypothesis
@@ -346,7 +354,7 @@ Hypothesis
 对偶地，对于假（#[#strong[False]]），只有一个消去规则:
 
 
-$ ( F a l s e . e l i m : F a l s e ) -> ( ? a ) $
+$ "False.elim": "False" -> ? upright(a) $
 
 
 无法证明「假」，但如果我们以某种方式从某处（例如从假设中）得到了它，那么我们可以推导出任何东西（#[#strong[?a]]）。
@@ -354,25 +362,27 @@ $ ( F a l s e . e l i m : F a l s e ) -> ( ? a ) $
 事实上，#[#strong[否定]]（#[#strong[Not]]）是根据蕴含和「假」来定义的:#[#strong[¬ a]] 是 #[#strong[a → False]] 的缩写。直观上，它们的含义相同。我们可以把「非 a」看作是说「a 会导致荒谬的事情（因此非 a）」。
 
 ```txt
-          Classical  Law of Excluded Middle Proof by Contradiction
-Lean 的逻辑是经典的，支持 排中律          和       反证法：
+Classical Law of Excluded Middle Proof by Contradiction Lean 的逻辑是经典的，支持 排中律 和 反证法：
 ```
 
-$( mono(C l a s s i c a l "_" e m : Y a : P r o p "_" a v "_" a) ) ( mono(C l a s s i c a l "_" b y C o n t r a d i c t i o n : ( "_" ? a -> F a l s e ) -> ? a) )$
+```txt
+Classical.em : ∀a : Prop, a v ¬ a
+Classical.byContradiction : (¬ ?a → False) → ?a
+```
 
 Universal Quantification dogs that did not bark蕴含（→）和#[#strong[全称量化]]（∀）就像是谚语中那种「#[#strong[不叫的狗]]」。它们没有引入规则Application或消去规则。相反，对于这两者，#[#strong[intro]] 策略就是引入原理，而#[#strong[应用]]（如 λ-演算中那样）就是消去原理。例如，给定定理 #[#strong[hab : a → b]] 和 #[#strong[ha : a]]，应用 #[#strong[hab ha]] 就是一个陈述 b 的定理。
 
 为了证明涉及连结词和量词的逻辑谜题，我们提倡一种「盲目」的、「电子游戏」式的推理风格，它主要依赖于#[#strong[intro]] 和 #[#strong[apply]] 等基本策略。以下是一些通常奏效的策略:
 
-如果目标的目的是一个蕴含式 $sans(P) -> sans(Q) ,$ ，调用 #[#strong[intro hP]] 将 P 移动到你的假设中: $t h e r e f o r e dots.h , sans(h P) : sans(P) tack.r sans(Q) _ ( circle.tiny )$
+如果目标的目的是一个蕴含式 $P -> Q$ ，调用 #[#strong[intro hP]] 将 P 移动到你的假设中: $t h e r e f o r e dots.h , h P : P tack.r Q_(0)$
 
-如果目标的目的是一个全称量化 $forall x : sigma , sans(Q) _ ( 1 )$ ，调用 #[#strong[intro x]] 将 x 移动到局部语境中: $t h e r e f o r e dots.h , x : o tack.r Q _ ( 0 )$
+如果目标的目的是一个全称量化 $forall x: sigma ,Q.$ ，调用 #[#strong[intro x]] 将 x 移动到局部语境中: $t h e r e f o r e dots.h , x : sigma tack.r Q_(0)$
 
-寻找一个结论与目标的目的形状相同（可能包含可以匹配的变量）的定理或假设，并对其调用 #[#strong[apply]]。例如，如果目标的目的是 Q，而你有一个形如 #[#strong[hPQ :]] $sans(P) -> sans(Q)$ 的定理或假设，请尝试 $( a p p l y )( h P Q ) _ ( circle.tiny )$
+寻找一个结论与目标的目的形状相同（可能包含可以匹配的变量）的定理或假设，并对其调用 #[#strong[apply]]。例如，如果目标的目的是 Q，而你有一个形如 #[#strong[hPQ :]] $P -> Q$ 的定理或假设，请尝试 #[#strong[apply hPQ]]。
 
-一个被否定的目标 #[#strong[⊢ ¬ P]] 在计算上等价于 $sans(F P) -> sans(F a l s e)$ ，因此你可以调用 #[#strong[intro hP]] 来产生子目标 $sans(h P) : sans(P) tack.r sans(F a l s e) _ ( circle.tiny )$ 通过调用 #[#strong[rw \[Not\]]]（在第 3.5 节中描述）来展开否定的定义通常是一个好策略。
+一个被否定的目标 #[#strong[⊢ ¬ P]] 在计算上等价于 $tack.r P -> F a l s e$ ，因此你可以调用 #[#strong[intro hP]] 来产生子目标 #[#strong[hP : P ⊢ False]]。 通过调用 #[#strong[rw \[Not\]]]（在第 3.5 节中描述）来展开否定的定义通常是一个好策略。
 
-有时你可以通过输入 #[#strong[apply False.elim]] 将目标替换为 #[#strong[False]] 来取得进展。作为下一步，你通常会 #[#strong[apply]] 一个形如 $sans(P) -> sans(F a l s e) "或" not sans(P)$ 的定理或假设。
+有时你可以通过输入 #[#strong[apply False.elim]] 将目标替换为 #[#strong[False]] 来取得进展。作为下一步，你通常会 #[#strong[apply]] 一个形如 #[#strong[P → False]] 或 #[#strong[¬ P]] 的定理或假设。
 
 当你面临多个选择时（例如在 #[#strong[Or.inl]] 和 #[#strong[Or.inr]] 之间选择），请记住你所做Dead End Backtrack的选择，并在遇到#[#strong[死胡同]]或感觉没有进展时进行#[#strong[回溯]]。
 
@@ -383,7 +393,7 @@ Universal Quantification dogs that did not bark蕴含（→）和#[#strong[全�
 #[#strong[相等]]（=）也是一个基本的逻辑常量。它的特征由以下引入规则和消去规则给出:
 
 
-$ & "1 " mono(E q.r e f)1: mono(V a"," a=a) & "2 " mono(E q.s y m): mono(?a=?b -> ?b=?a) & "3 " mono(E q.t r a n s): mono(?a=?b -> ?b=?c -> ?a=?c) & "4 " mono(E q.s u b s t): mono(?a=?b -> ?P ?a -> ?P ?b) $
+$ "Eq.ref1": forall a, a = a \ "Eq.symm":? a = ? b -> ? b = ? a \ "Eq.trans":? a = ? b -> ? b = ? c -> ? a = ? c \ "Eq.subst":? a = ? b -> ? P? a -> ? P? b $
 
 
 前三个定理是指定 = 为#[#strong[等价关系]]的引入规则。第四个定理是一个消去规则，它允许我们在任意语境（由元变量 #[#strong[?P]] 表示）中进行等量替换。
@@ -394,22 +404,22 @@ $ & "1 " mono(E q.r e f)1: mono(V a"," a=a) & "2 " mono(E q.s y m): mono(?a=?b -
 
 ```txt
 theorem Eq_trans_symm {α : Type} (a b c : α)
-      (hab : a = b) (hcb : c = b) :
+    (hab : a = b) (hcb : c = b) :
     a = c :=
-  by
+by
     apply Eq.trans
-     · exact hab
-      apply Eq.symm
-      exact hcb
+    • exact hab
+    • apply Eq.symm
+    exact hcb
 ```
 
 由于这种重写操作非常常见，Lean 提供了一个 #[#strong[rw]] 策略来实现相同的结果。如果适用，该策略还会自动应用 #[#strong[rfl]]:
 
 ```txt
 theorem Eq_trans_symm_rw {α : Type} (a b c : α)
-      (hab : a = b) (hcb : c = b) :
+    (hab : a = b) (hcb : c = b) :
     a = c :=
-  by
+by
     rw [hab]
     rw [hcb]
 ```
@@ -422,17 +432,15 @@ theorem Eq_trans_symm_rw {α : Type} (a b c : α)
 
 默认情况下，它们在目标的目的上操作，但也可以通过 #[#strong[at]] 关键字来重写指定的假设:
 
-$& sans(a t) sans(h)_1 dots.h sans(h)_(sans(n)) & "重写指定的假设" & sans(a t) s t a r & "重写所有假设和目标"$
+at $h_1 dots.h h_n$ 重写指定的假设 at \* 重写所有假设和目标
 
 #[#strong[rw]]
 
-```txt
-rw[定理或常量1，...，定理或常量n] [at 位置]
-```
+rw \[定理或常量 $""_(1), dots.h ,$ 定理或常量 $""_(n)$ \] \[at 位置\]
 
 #[#strong[rw]] 策略使用一个或多个等式作为自左向右的重写规则来重写目标。它会搜索与第一个等式左侧匹配的第一个子项；一旦找到，该子项的所有出现都会被替换为右侧项。如果等式包含变量，则会根据需要进行实例化。要反向使用定理（即作为自右向左的重写规则），请在定理名称前加上一个短左箭头（←）。如果指定了多个等式，它们将依次被应用。
 
-因此，给定定理 #[#strong[hg : ∀x, g x = f x]] 和目标 $sans(+ h ( f a ) ( g b ) ( g c ))$ ，策略 #[#strong[rw \[hg\]]] 会产生子目标 #[#strong[⊢ h \(f a\) \(f b\) \(g c\)]]，而 #[#strong[rw \[←hg\]]] 则产生子目标 $sans(t h) ( sans(g) sans(a) ) ( sans(g) sans(b) ) ( sans(g) sans(c) )$
+因此，给定定理 #[#strong[hg : ∀x, g x = f x]] 和目标 $tack.r h(f a)(g b)(g c)$ ，策略 #[#strong[rw \[hg\]]] 会产生子目标 #[#strong[⊢ h \(f a\) \(f b\) \(g c\)]]，而 #[#strong[rw \[←hg\]]] 则产生子目标 $tack.r h(g a)(g b)(g c)$
 
 除了定理之外，我们还可以指定一个常数的名称。这将尝试使用该常数的定义等式之一作为重写规则。
 
@@ -465,11 +473,11 @@ Structural induction
 加法是通过对其第二个参数进行递归定义的。我们将证明两个定理，#[#strong[add\_zero]]和 #[#strong[add\_succ]]，它们为我们提供了在#[#strong[第一个]]参数上递归的替代等式。我们从 #[#strong[add\_zero]]开始:
 
 ```txt
-theorem add_zero (n : ℕ) :
+theorem add_zero (n : N) :
     add 0 n = n :=
-  by
+by
     induction n with
-    | zero       => rfl
+    | zero          => rfl
     | succ n' ih => simp [add, ih]
 ```
 
@@ -478,7 +486,7 @@ theorem add_zero (n : ℕ) :
 第一个情况，标记为 #[#strong[zero]]，对应于基本情况 #[#strong[⊢ add 0 0 = 0]]。第二个情况，标记为 #[#strong[succ]]，对应于归纳步骤
 
 ```txt
-n' : ℕ, ih : add 0 n' = n' ⊢ add 0 (Nat.succ n') = Nat.succ n'
+n' : N, ih : add 0 n' = n' ÷ add 0 (Nat.succ n') = Nat.succ n'
 ```
 
 #[#strong[succ]] 后面指定的名称 #[#strong[n']] 和 #[#strong[ih]] 分别是我们给 #[#strong[Nat.succ]] 的参数和归纳假设所起的名称。用其他名称也可以，但通常将归纳假设称为 #[#strong[ih]]。
@@ -486,27 +494,27 @@ n' : ℕ, ih : add 0 n' = n' ⊢ add 0 (Nat.succ n') = Nat.succ n'
 我们可以继续通过结构归纳证明定理:
 
 ```txt
-theorem add_succ (m n : ℕ) :
+theorem add_succ (m n : N) :
     add (Nat.succ m) n = Nat.succ (add m n) :=
-  by
+by
     induction n with
-    | zero       => rfl
+    | zero          => rfl
     | succ n' ih => simp [add, ih]
 
-theorem add_comm (m n : ℕ) :
+theorem add_comm (m n : N) :
     add m n = add n m :=
-  by
+by
     induction n with
-    | zero       => simp [add, add_zero]
+    | zero          => simp [add, add_zero]
 ```
 
 ```txt
     | succ n' ih => simp [add, add_succ, ih]
-theorem add_assoc (l m n : ℕ) :
+theorem add_assoc (l m n : N) :
     add (add l m) n = add l (add m n) :=
-  by
+    by
     induction n with
-    | zero       => rfl
+    | zero          => rfl
     | succ n' ih => simp [add, ih]
 ```
 
@@ -514,25 +522,25 @@ theorem add_assoc (l m n : ℕ) :
 
 ```txt
 instance Associative_add : Std.Associative add :=
-  { assoc := add_assoc }
+{ assoc := add_assoc }
 ```
 
 ```txt
 instance Commutative_add : Std.Commutative add :=
-  { comm := add_comm }
+{ comm := add_comm }
 ```
 
 （#[#strong[instance]] 机制将在第 5 章讲解。）下面的例子使用 #[#strong[ac\_rfl]] 策略，在 #[#strong[add]] 的结合律与交换律意义下进行推理:
 
-```ocaml
-theorem mul_add (l m n : ℕ) :
+```txt
+theorem mul_add (l m n : N) :
     mul l (add m n) = add (mul l m) (mul l n) :=
-  by
+by
     induction n with
-    | zero       => rfl
+    | zero          => rfl
     | succ n' ih =>
-      simp [add, mul, ih]
-      ac_rfl
+        simp [add, mul, ih]
+        ac_rfl
 ```
 
 下面给出一些关于如何使用数学归纳法进行证明的提示:
@@ -550,10 +558,10 @@ theorem mul_add (l m n : ℕ) :
 = induction <induction>
 
 ```txt
-induction 项 -with
-| 构造子 1 名字 1 => 策略 1
-
-构造子n 名字n => 策略n]
+induction 项 [with
+  | 构造子_1 名字_1 => 策略_1
+    :
+  | 构造子_n 名字_n => 策略_n]
 ```
 
 #[#strong[induction]] 策略对指定项执行结构归纳。这会生成与该项类型定义中构造子数量相同的子目标。在对应递归构造子（如 #[#strong[Nat.succ]] 或 #[#strong[List.cons]]）的子目标中，归纳假设将作为可用假设出现。可选的名字名字 1、…和名字 n 用于命名生成的变量或假设。
@@ -596,7 +604,7 @@ induction 项 -with
 
 #table(
   columns: 2,
-  [ac\_rfl], [证明 l = r 满足交换律和结合律], [apply], [将目标的目的与定理的结论进行匹配], [assumption], [使用假设证明目标], [clear], [从目标中移除变量或假设], [exact], [使用指定的定理证明目标], [induction], [对归纳类型的变量进行结构归纳], [intro], [将∀-量化的变量移入到目标的假设中], [rename], [重命名变量或假设], [rfl], [证明 l = r 计算等价], [rw], [使用给定的定理作为重写规则重写一次], [simp], [使用一组预先注册的重写规则穷举重写], [sorry], [表示缺少证明]
+  [ac\_rfl], [证明 l = r 满足交换律和结合律], [apply], [将目标的目的与定理的结论进行匹配], [assumption], [使用假设证明目标], [clear], [从目标中移除变量或假设], [exact], [使用指定的定理证明目标], [induction], [对归纳类型的变量进行结构归纳], [intro], [将 ∀-量化的变量移入到目标的假设中], [rename], [重命名变量或假设], [rfl], [证明 l = r 计算等价], [rw], [使用给定的定理作为重写规则重写一次], [simp], [使用一组预先注册的重写规则穷举重写], [sorry], [表示缺少证明]
 )
 
 = 策略组合子 <section>

@@ -14,13 +14,13 @@ Concrete Semantics: With Isabelle\/HOL
 指称语义把每个程序的含义定义为一个数学对象。抽象地说，它可以被看作一个函数
 
 
-$ ( [ ] : ) & ( ( ) sans(s y n t a x) -> sans(s e m a n t i c s) ) ( ) & ( ( ) sans(c o m p o s i t i o n a l i t y) ) $
+$ l l b r a c k e t r r b r a c k e t : "syntax" -> "semantics" \ "Compositionality" $
 
 
 指称语义的一个关键性质是#[#strong[组合性]]:复合语句的含义应当根据其组成部分的含义来定义。考虑以下直接定义
 
 
-$ [ [ sans(S) ] ] = l e f t \{ ( sans(s), sans(t) ) | ( sans(S), sans(s) ) ==> sans(t) r i g h t \} $
+$ [ S ] = \{ (s, t) | (S, s) ==> t \} $
 
 
 它用大步语义（⟹）来给出。
@@ -30,24 +30,24 @@ $ [ [ sans(S) ] ] = l e f t \{ ( sans(s), sans(t) ) | ( sans(S), sans(s) ) ==> s
 完全组合式的定义让我们能够对程序进行等式推理，这通常比使用⟹的引入、消去和反演原理更方便。本质上，我们想要如下形式的结构递归方程:
 
 
-$ [ sans(S) ; sans(T) ] & = dots.c [ sans(S) ] dots.c [ sans(T) ] dots.c [ sans(i) sans(f) sans(B) sans(t h e n) sans(S) sans(e l s e) sans(T) ] & = dots.c [ sans(S) ] dots.c [ sans(T) ] dots.c [ sans(w h i l e B d o S) ] & = dots.c [ sans(S) ] dots.c $
+$ l l b r a c k e t S";" T r r b r a c k e t = & dots l l b r a c k e t S r r b r a c k e t dots l l b r a c k e t T r r b r a c k e t dots \ l l b r a c k e t "if B then S else T" r r b r a c k e t = & dots l l b r a c k e t S r r b r a c k e t dots l l b r a c k e t T r r b r a c k e t dots \ l l b r a c k e t "while B do S" r r b r a c k e t = & dots l l b r a c k e t S r r b r a c k e t dots $
 
 
-其中右边除了作为 #[#strong[⟦ ⟧]] 的参数以外，不再出现 S 和 $sans(T) _ ( sans(O) )$
+其中右边除了作为 #[#strong[⟦ ⟧]] 的参数以外，不再出现 S 和 $T_(o)$
 
 算术表达式的求值函数
 
 
-$ & sans(e v a l) : underbrace (sans(A E x p))_( "语法" ) -> underbrace ((sans(S t r i n g) -> ZZ) -> ZZ)_( "语义" ) $
+$ "eval": underbrace (upright(A E x p)) _ ("语法") -> underbrace (("String" -> ZZ) -> ZZ) _ ("语义") $
 
 
 满足如下方程:
 
 
-$ mono(e v a l) ( mono(A E x p . a d d e . e .) ) mono(e n v) = mono(e v a l e . e n v) + mono(e v a l e . e n v) $
+$ "eval" (upright(A E x p.a d d) upright(e) _ (1) upright(e) _ (2)) "env" = "eval" upright(e) _ (1) "env" + "eval" upright(e) _ (2) "env" $
 
 
-它就是一种指称语义，因为 #[#strong[AExp.add e₁ e₂]] 的语义是根据 $bold(e _ ( 1 ))$ 和 $bold(e) _ ( z )$ 的语义来定义的。
+它就是一种指称语义，因为 #[#strong[AExp.add e₁ e₂]] 的语义是根据 $e_(1)$ 和 $e_(2)$ 的语义来定义的。
 
 指称语义自然适用于算术表达式，也适用于函数式程序。现在我们想为命令式程序给出一种方便的指称语义。由于 #[#strong[while]] 循环不保证终止，我们需要发展一些额外的数学概念，才能表述我们想要的语义。
 
@@ -55,17 +55,17 @@ $ mono(e v a l) ( mono(A E x p . a d d e . e .) ) mono(e n v) = mono(e v a l e .
 
 确定性语言的指称语义通常以前置状态到后置状态的#[#strong[函数]]给出，但#[#strong[关系]]更加一般，也更便于操作。我们将给出一种关系式指称语义。
 
-一个程序的指称语义是类型为 #[#strong[Set \(State × State\)]] 的数学对象。大步语义也使用过关系式方法，它采取类型为 #[#strong[State → State → Prop]] 的谓词形式。这两个类型是同构的，但 #[#strong[Set α]] 被定义为 #[#strong[α → Prop]]，支持许多有用的操作和记法，例如 $0 , u , n , e$ 以及 {… | …}（第 7.7 节）。
+一个程序的指称语义是类型为 #[#strong[Set \(State × State\)]] 的数学对象。大步语义也使用过关系式方法，它采取类型为 #[#strong[State → State → Prop]] 的谓词形式。这两个类型是同构的，但 #[#strong[Set α]] 被定义为 #[#strong[α → Prop]]，支持许多有用的操作和记法，例如 ∅、U、n、∈ 以及 {… | …}（第 7.7 节）。
 
 我们的语义称为 #[#strong[denote]]，并以 #[#strong[⟦ ⟧]] 作为语法糖。我们从定义的前四个方程开始，把 #[#strong[while]] 留到后面:
 
 ```scala
 def denote : Stmt → Set (State × State)
-  | Stmt.skip             => Id
-  | Stmt.assign x a       => {(s, t) | t = s[x ↦ a s]}
-  | Stmt.seq S T          => denote S ◯ denote T
+  | Stmt.skip          => Id
+  | Stmt.assign x a      => {(s, t) | t = s[x ↦ a s]}
+  | Stmt.seq S T           => denote S o denote T
   | Stmt.ifThenElse B S T =>
-    (denote S ⇃ B) ∪ (denote T ⇃ (fun s ↦ ¬ B s))
+    (denote S ↓ B) ∪ (denote T ↓ (fun s ↦ ¬ B s))
 ```
 
 #[#strong[skip]] 语句被解释为状态上的恒等关系，也就是所有形如 #[#strong[\(s, s\)]] 的元组构成的集合。这捕捉了 #[#strong[skip]] 想要的语义:后状态总是与前状态相同。
@@ -75,7 +75,7 @@ def denote : Stmt → Set (State × State)
 顺序组合的语义可以优雅地表示为#[#strong[关系组合 ◯]]，它由下列方程定义:
 
 
-$ bold(r)_(1) circle.tiny bold(r)_(2)= l e f t \{ (bold(a), bold(c)) | exists bold(b),(bold(a), bold(b)) in bold(r)_(1) and (bold(b), bold(c)) in bold(r)_(2) r i g h t \} $
+$ upright(r) _ (1) circle.tiny upright(r) _ (2) = \{ (a, c) | exists b, (a, b) in upright(r) _ (1) and (b, c) in upright(r) _ (2) \} $
 
 
 = 11.3. 不动点 <section>
@@ -83,24 +83,34 @@ $ bold(r)_(1) circle.tiny bold(r)_(2)= l e f t \{ (bold(a), bold(c)) | exists bo
 #[#strong[if]]–#[#strong[then]]–#[#strong[else]] 语句的语义由两个分支语义的并集给出，但会根据所处的分支，将其限制为只包含那些第一个分量使布尔条件为真或为假的元组。限制算子定义如下:
 
 
-$ upright(r) d o w n a r r o w upright(P)= l e f t \{ (upright(a), upright(b)) | (upright(a), upright(b)) in upright(r) and upright(P) upright(a) r i g h t \} $
+$ r d o w n a r r o w P = \{ (a, b) | (a, b) in r and P a \} $
 
 
-注意两个退化情形:如果 $sans(P) : = ( sans(T u n) _ ( - ) |-> sans(T r u e) )$ ，则 $bold(r) sans(J) bold(P) = bold(r);$ 如果 $sans(P) : = ()$ $sans(F u n "_") |-> sans(F a l s e)$ ，则 $r or P = v a r n o t h i n g .$ 。
+注意两个退化情形:如果 #[#strong[P := \(fun \_ ↦ True\)]] ，则 $r d o w n a r r o w P = r";"$ 如果 #[#strong[P := \(fun \_ ↦ False\)]] ，则 $r d o w n a r r o w P = emptyset .$ 。
 
 当我们试图定义 #[#strong[while]] 循环的语义时，困难就出现了。我们希望写成
 
-$( v e r b | mono(S t m t "_" w h i l e D o mono(B S)) = > ) ( v e r b ( ( mono(d e n o t e mono(S o d e n o t e)) ( mono(S t m t "_" w h i l e D o mono(B S)) ) ) mono(d o w n a r r o w B) ) ) ( mono(union ( I d d o w n a r r o w ( f u n mono(s) |-> mono("_" B S) ) )) )$
+```txt
+| Stmt.whileDo B S      =>
+  ((denote S o denote (Stmt.whileDo B S)) ↓ B)
+  u (Id ↓ (fun s ↦ ¬ B s))
+```
 
 但由于对 #[#strong[Stmt.whileDo B S]] 的递归调用，这个定义不是良基的。我们需要别的东西。我们在右边寻找的是某个满足下列方程的项 X:
 
 
-$ sans(X) = ( ( sans(d e n o t e S o X) ) sans(J B) ) union ( sans(I d J) ( sans(f u n S) |-> not sans(B s) ) ) $
+$ X = (("denote S o X") d o w n a r r o w B) union (I d d o w n a r r o w ("fun s" |-> not B s)) $
 
 
 我们寻找的是数学家所称的#[#strong[不动点]]。接下来四节将构造一个算子 #[#strong[lfp]]，用于计算给定方程的不动点。使用 #[#strong[lfp]]，我们将能够如下定义 #[#strong[while]] 循环的语义:
 
-$& ( v e r b | mono(S t m t "_" w h i l e p o mono(B S)) = > ) & ( mono(l f p) ( sans(f u n mono(X)) |-> ( ( sans(d e n o t e mono(S o mono(X))) ) mono(d o w n a r r o w B) ) ) & ( quad mono(U ( I d d o w n a r r o w ( f u n mono(S)))) |-> mono(mono(B S)) ) )$
+```txt
+| Stmt.whileDo B S      =>
+  lfp (fun X ↦ ((denote S o X) ↙ B)
+    ∪ (Id ↙ (fun s ↦ ¬ B s)))
+  ]
+}
+```
 
 = 11.3 不动点 <1>
 
@@ -110,59 +120,59 @@ f 的不动点是方程中 X 的一个解:
 $ X = f X $
 
 
-一般来说，对于某些 f，不动点可能完全不存在。例如，如果 $( sans(f) ) : = op(" sans(N a t) ") . op(" sans(S u c c) ")$ ，那么不存在值 X 使得 $sans(X) = sans(N a t) m a t h b i n ( sans(.) ) sans(S U C C) m a t h b i n ( sans(X) ) _ ( circle.tiny )$ 不动点也可能有多个；例如，如果 $f : = ( f u n)$ $sans(x) |-> sans(x)$ ，那么任意 X 都是 $X = ( tan x |-> x ) X = X$ 的解。在关于 f 的某些条件下，Least Fixpoint Greatest Fixpoint可以保证存在唯一的#[#strong[最小不动点]]和唯一的#[#strong[最大不动点]]。
+一般来说，对于某些 f，不动点可能完全不存在。例如，如果 #[#strong[f := Nat.succ]] ，那么不存在值 X 使得 $X = "Nat.succ" X_(0)$ 不动点也可能有多个；例如，如果 #[#strong[f := \(fun]] $x |-> x$ ，那么任意 X 都是 $X = (f u n x |-> x) X_(-) = X$ 的解。在关于 f 的某些条件下，Least Fixpoint Greatest Fixpoint可以保证存在唯一的#[#strong[最小不动点]]和唯一的#[#strong[最大不动点]]。
 
-考虑以下不动点方程，其中 $sans(X) : sans(N) -> sans(P r o p)$
+考虑以下不动点方程，其中 X : N → Prop
 
 
-$ sans(X) = ( sans(f u n n) : sans(N) |-> sans(n) = sans(0) or ( exists sans(m) : sans(N) , sans(n) = sans(m) + 2 and sans(X) sans(m) ) ) $
+$ X = ("fun" n: NN |-> n = 0 or ( exists m: NN, n = m + 2 and X m)) $
 
 
 这个方程是具有正确格式的方程经过 β-归约后的变体:
 
 
-$ sans(X) = overbrace ( ( sans(f u n) ( sans(P) : sans(N) -> sans(P r o p) ) ( sans(n) : sans(N) ) |-> sans(n) = sans(0) sans(v) ( sans(3 m) : sans(N) , sans(n) = sans(m) + 2 and sans(P m) ) ) ) ^ ( sans(f) ) sans(X) $
+$ X = overbrace (("fun" (P : NN -> "Prop") (n : NN) |-> n = 0 or ( exists m : NN , n = m + 2 and P m))) ^ (f) X $
 
 
-一个解是 $X : = sans(E v e n)$ ，即刻画偶自然数的谓词。回忆一下，我们证明过反演规则
+一个解是 #[#strong[X := Even]] ，即刻画偶自然数的谓词。回忆一下，我们证明过反演规则
 
 
-$ sans(E v e n) sans(n) <-> sans(n) = sans(0) or ( exists sans(m) : sans(N) , sans(n) = sans(m) + 2 and sans(E v e n) sans(m) ) $
+$ "Even" n <-> n = 0 or ( exists m: NN, n = m + 2 and "Even" m) $
 
 
-见第 6.5 节。结果表明，#[#strong[Even]] 是唯一的不动点。一般而言，最小不动点和最大不动点可能不同。考虑 $sans(X) : sans(N) -> sans(P r o p)$ 上的方程
+见第 6.5 节。结果表明，#[#strong[Even]] 是唯一的不动点。一般而言，最小不动点和最大不动点可能不同。考虑 X : N → Prop 上的方程
 
 
-$ X = ( op(" f u n ") P |-> P ) X $
+$ X = ("fun" P |-> P) X $
 
 
-最小不动点是 $sans(F u n "_" t o) sans(F a l s e)$ ，最大不动点是 $sans(f u n "_" |-> T r u e _ ( c ))$ 。按照约定，我们有$mono(F a l s e) <= mono(T r u e)$ ，因此 $( sans(f u n "_" t r a l s e) ) < ( sans(f u n "_" t r a v e) )$ 。类似地，对于任意有居留元的类型 α，有 $v a r n o t h i n g < mono(O S e t . u n i v) alpha _ ( 0 )$
+最小不动点是 #[#strong[fun \_ ↦ False]] ，最大不动点是 #[#strong[fun \_ ↦ True]]。 。按照约定，我们有#[#strong[False \< True]] ，因此 \(fun \_map False\) \< \(fun \_map True\) 。类似地，对于任意有居留元的类型 α，有 $emptyset < d i f f S e t.u n i v alpha _(0)$
 
-对于 #[#strong[while]] 循环的语义，X 的类型将是状态之间关系的类型 #[#strong[Set \(State]] $sans(times S t a t e)$ ；而 f 对应于要么多执行一次循环迭代（如果条件 B 为真），要么取恒等关系（如果 B 为假）。
+对于 #[#strong[while]] 循环的语义，X 的类型将是状态之间关系的类型 #[#strong[Set \(State × State\)]] ；而 f 对应于要么多执行一次循环迭代（如果条件 B 为真），要么取恒等关系（如果 B 为假）。
 
 我们应该为 #[#strong[while]] 的语义使用哪个不动点？最大不动点还会允许循环的和发散的执行，而最小不动点只允许有限的（但可能无界的）执行。因此我们选择最小不动点。
 
 = 11.4 单调函数 <section>
 
-我们在上面声称，在关于 f 的某些条件下，最小和最大不动点保证存在。现在Partial Order是时候把这点说得更精确了。令 α 和 β 为任意类型，二者各自配备一个#[#strong[偏序]] $<= _ ( infinity )$ 如Monotone果对所有 a、b 都有 $sans(a) <= sans(b) -> sans(f) sans(a) <= sans(f) sans(b)$ ，则函数 $sans(f) : alpha -> beta$ 是#[#strong[单调]]的。如果 #[#strong[f : Set]] $( frak( a ) ) -> ( sans(S e t) )( frak( a ) )$ 是单调的，那么它具有最小和最大不动点。
+我们在上面声称，在关于 f 的某些条件下，最小和最大不动点保证存在。现在Partial Order是时候把这点说得更精确了。令 α 和 β 为任意类型，二者各自配备一个#[#strong[偏序 ≤]]。 如Monotone果对所有 a、b 都有 $a <= b -> f$ $a <= f$ $b$ ，则函数 $f: alpha -> beta$ 是#[#strong[单调]]的。如果 #[#strong[f : Set α → Set α]] 是单调的，那么它具有最小和最大不动点。
 
-集合上的许多操作（例如并集 ∪）、关系上的许多操作（例如组合 ◯），以及函数上的许多操作（例如恒等函数 $( sans(f u n) ) ( sans(x) ) |-> ( sans(x) ) .$ 、常量函数 $tan "_" ->$ #[#strong[k]]、组合 ∘）都是单调的，或会保持单调性。当然，并非所有函数都是单调的。下面是 #[#strong[Set α]] 上的一个非单调函数 f 的例子，其中 ⊆ 是偏序:
-
-
-$ ( sans(f) ) ~ ( sans(A) ) = ( ( sans(i) )( sans(f) ) ~ ( sans(A) ) = emptyset ~ ( sans(t h e n) ) ~ ( sans(S e t) ) ~ . ( sans(u n i v) ) ~ ( sans(e l) ) ~ ( sans(s e) ) ~ emptyset ) $
+集合上的许多操作（例如并集 ∪）、关系上的许多操作（例如组合 ◯），以及函数上的许多操作（例如恒等函数 #[#strong[fun x ↦ x]]. 、常量函数 #[#strong[fun \_ ↦ k]]、组合 ∘）都是单调的，或会保持单调性。当然，并非所有函数都是单调的。下面是 #[#strong[Set α]] 上的一个非单调函数 f 的例子，其中 ⊆ 是偏序:
 
 
-如果 α 有居留元，则我们有 $v a r n o t h i n g subset.eq op(" sans(S e t) ") . op(" sans(u n i v) ")$ ，但 $f emptyset = upright(S e t) . upright(u n i v) not subset.eq emptyset = upright(f) . upright(S e t) . upright(u n i v) .$
+$ upright(f A) = ("if A = varnothing then Set.univ else varnothing") $
+
+
+如果 α 有居留元，则我们有 $v a r n o t h i n g subset.eq S e t.u n i v$ ，但 f Ø = Set.univ∉ Ø = f Set.univ。
 
 = 11.5 完备格 <section>
 
-为了给集合（包括关系）定义 #[#strong[lfp]]，我们需要两个操作:子集 $subset.eq : mono(S e t) frak( a ) -> mono(S e t)$ $alpha -> sans(P r o p)$ 和大交 $sans(inter) : sans(S e t) ( sans(S e t) frak( a ) ) -> sans(S e t) frak( a )$ ，后者可定义为
+为了给集合（包括关系）定义 #[#strong[lfp]]，我们需要两个操作:子集 #[#strong[⊆ : Set α → Set α → Prop]] 和大交 $inter : op("Set")(op("Set") alpha ) -> op("Set") alpha$ ，后者可定义为
 
 
-$ inter X = \{ a | forall A , A in X -> a in A \} $
+$ inter X = \{ a | forall A, A in X -> a in A \} $
 
 
-如果 X 是有限集合 $\{ A _ ( 1 ) , dots.h , A _ ( n ) \}$ ，则 $inter X = A_(1) inter dots.c inter A_(n)$
+如果 X 是有限集合 $\{ A_(1), dots.h ,A_(n) \}$ ，则 $inter X = A_(1) inter dots.c inter A_(n)$
 
 = 11.5. 完备格 <1>
 
@@ -175,11 +185,11 @@ Complete Lattice我们可以更一般地定义 #[#strong[lfp]]，使它不仅适
 ⨅ 算子满足以下两个条件:
 
 + #[#strong[⨅ A]] 是 A 的#[#strong[下界]]:对所有 #[#strong[b ∈ A]] 都有 #[#strong[⨅ A ≤ b]]；
-+ #[#strong[⨅ A]] 是#[#strong[最大下界]]:对所有满足 #[#strong[∀a, a ∈ A → b ≤ a]] 的 b，都有 $( sans(b) ) <= product ( sans(A) ) _ ( circle.tiny )$
++ #[#strong[⨅ A]] 是#[#strong[最大下界]]:对所有满足 #[#strong[∀a, a ∈ A → b ≤ a]] 的 b，都有 $b <= Pi A_(o)$
 
 条件 1 和 2 合在一起保证 #[#strong[⨅ A]] 是唯一的最大下界。
 
-$-> mono(S e t) ~ frak( a ) _ ( circle.tiny )$ 注意，#[#strong[⨅ A]] 不一定属于 $sans(A) _ ( 0 )$ 例如，ℝ 上的开区间 \]a, b\[ 的下确界是 a ∈\/ \]a, $b [ ,$ 集合的下确界是最小元素概念的一种推广。
+→ Set αo 注意，⨅ A 不一定属于 $A_(o)$ 例如，ℝ 上的开区间 \]a, b\[ 的下确界是 a ∈\/ \]a, $b[ circle.tiny$ 集合的下确界是最小元素概念的一种推广。
 
 下面是一些完备格的例子:
 
@@ -189,18 +199,18 @@ $-> mono(S e t) ~ frak( a ) _ ( circle.tiny )$ 注意，#[#strong[⨅ A]] 不一
 
 关于 ≤ 和某个合适下确界算子的 #[#strong[ENat := ℕ ∪ {∞}]]；
 
-关于 ≤ 和某个合适下确界算子的 $sans(E R e a l) : = RR union \{ - infinity , infinity \} .$ 。
+关于 ≤ 和某个合适下确界算子的 EReal := R ∪ { - ∞, ∞ }。 。
 
-如果 α 是完备格，那么 $beta -> alpha$ 也是完备格。如果 α 和 β 都是完备格，那么 $alpha times beta$也是完备格。在这两种情形下，≤ 和 ⨅ 都逐分量定义。
+如果 α 是完备格，那么 $beta -> alpha$ 也是完备格。如果 α 和 β 都是完备格，那么 #[#strong[α × β]]也是完备格。在这两种情形下，≤ 和 ⨅ 都逐分量定义。
 
-下面是一些不是完备格的例子:关于 ≤ 的 ℕ、ℤ、ℚ 和 $RR _ ( Omega )$ 问题在于没有最大元素可以赋给 ⨅ $v a r n o t h i n g _ ( circle.tiny )$ 另一个反例是ERat $t = 0 union \{ - infinity , infinity \}$ , 因为 ⨅ $\{ q | 2 < q times q \} =$ #[#strong[sqrt 2]] 不在 #[#strong[ERat]] 中。
+下面是一些不是完备格的例子:关于 ≤ 的 ℕ、ℤ、ℚ 和 $R_(o)$ 问题在于没有最大元素可以赋给 ⨅ ∅。 另一个反例是ERat $:= QQ union \{ - infinity , infinity \}$ , 因为 ⨅ $\{ q | 2 < q * q \} =$ #[#strong[sqrt 2]] 不在 #[#strong[ERat]] 中。
 
 Type Class在 Lean 中，用#[#strong[类型类]]来表示完备格是很自然的:
 
-```txt
+```ruby
 class CompleteLattice (α : Type)
   extends PartialOrder α : Type where
-  Inf : Set α → α
+  Inf      : Set α → α
   Inf_le : ∀A b, b ∈ A → Inf A ≤ b
   le_Inf : ∀A b, (∀a, a ∈ A → b ≤ a) → b ≤ Inf A
 ```
@@ -210,29 +220,27 @@ class CompleteLattice (α : Type)
 ```txt
 instance Set.CompleteLattice {α : Type} :
   CompleteLattice (Set α) :=
-  { @Set.PartialOrder α with
-    Inf         := fun X ↦ {a | ∀A, A ∈ X → a ∈ A}
-    Inf_le      := by aesop
+{ @Set.PartialOrder α with
+    Inf          := fun X ↦ {a | ∀A, A ∈ X → a ∈ A}
+    Inf_le        := by aesop
 ```
 
 ```txt
-le_Inf      := by aesop }
+le_Inf          := by aesop }
 ```
 
 = 11.6 最小不动点 <section>
 
 利用完备格，我们可以定义最小不动点算子:
 
-```txt
-lfp f = ⨅ {x | f x ≤ x}
-```
+$l f p f = Pi \{ x | f x <= x \}$
 
 在 Lean 中:
 
 ```txt
 def lfp {α : Type} [CompleteLattice α] (f : α → α) : α
-   :=
-  CompleteLattice.Inf {a | f a ≤ a}
+    :=
+    CompleteLattice.Inf {a | f a ≤ a}
 ```
 
 我们在第 6.1 节简要提到过的#[#strong[克纳斯特 – 塔斯基定理]]1 为完备格上的任意单调函数 f 给出以下性质:
@@ -245,17 +253,19 @@ def lfp {α : Type} [CompleteLattice α] (f : α → α) : α
 
 有了 #[#strong[lfp]]，我们就可以兑现承诺，完成 WHILE 程序指称语义的定义:
 
-```ocaml
-| Stmt.whileDo B S     =>
-  lfp (fun X ↦ ((denote S ◯ X) ⇃ B)
-    ∪ (Id ⇃ (fun s ↦ ¬ B s)))
+```txt
+| Stmt.whileDo B S      =>
+  lfp (fun X ↦ ((denote S o X) ↓ B)
+    ∪ (Id ↓ (fun s ↦ ¬ B s)))
+  ]
+}
 ```
 
 为了验证我们的定义，可以证明指称语义和大步语义之间的如下联系:
 
 ```txt
 theorem denote_Iff_BigStep (S : Stmt) (s t : State) :
-    (s, t) ∈ ⟦S⟧ ↔ (S, s) ⟹ t
+    (s, t) ∈ [[S]] ↔ (S, s) ⇒ t
 ```
 
 关于证明，我们请读者参阅#[#strong[《具体语义:Isabelle\/HOL 描述》]]\[23\] 第 11 章，或本章配套的演示文件。
@@ -264,15 +274,13 @@ theorem denote_Iff_BigStep (S : Stmt) (s t : State) :
 
 基于指称语义，我们引入#[#strong[程序等价]]的概念。如果两个程序具有相同的语义，它们就是等价的:
 
-```txt
-1https://en.wikipedia.org/wiki/Knaster-Tarski_theorem
-```
+$""^(1)$ https:\/\/en.wikipedia.org\/wiki\/Knaster-Tarski\_theorem
 
 = 11.8. 在程序等价上的应用 <1>
 
 ```txt
-def DenoteEquiv (S₁ S₂ : Stmt) : Prop :=
-  ⟦S₁⟧ = ⟦S₂⟧
+def DenoteEquiv (S1 S2 : Stmt) : Prop :=
+[[S1]] = [[S2]]
 ```
 
 我们把 #[#strong[S₁ ~ S₂]] 写作 #[#strong[DenoteEquiv S₁ S₂]] 的缩写。不难看出，~ 是一个等价关系。
@@ -280,28 +288,28 @@ def DenoteEquiv (S₁ S₂ : Stmt) : Prop :=
 如果两个子程序具有相同的语义，程序等价可用于在较大的程序中用一个子程序替换另一个子程序。这通过以下同余规则实现:
 
 ```ocaml
-theorem DenoteEquiv.seq_congr {S₁ S₂ T₁ T₂ : Stmt}
-      (hS : S₁ ~ S₂) (hT : T₁ ~ T₂) :
-    S₁; T₁ ~ S₂; T₂ :=
-  by
+theorem DenoteEquiv.seq_congr {S1 S2 T1 T2 : Stmt}
+    (hS : S1 ~ S2) (hT : T1 ~ T2) :
+    S1; T1 ~ S2; T2 :=
+by
     simp [DenoteEquiv, denote] at *
     simp [*]
 ```
 
 ```ocaml
-theorem DenoteEquiv.if_congr {B} {S₁ S₂ T₁ T₂ : Stmt}
-      (hS : S₁ ~ S₂) (hT : T₁ ~ T₂) :
-    Stmt.ifThenElse B S₁ T₁ ~ Stmt.ifThenElse B S₂ T₂ :=
-  by
+theorem DenoteEquiv.if_congr {B} {S1 S2 T1 T2 : Stmt}
+    (hS : S1 ~ S2) (hT : T1 ~ T2) :
+    Stmt.ifThenElse B S1 T1 ~ Stmt.ifThenElse B S2 T2 :=
+by
     simp [DenoteEquiv, denote] at *
     simp [*]
 ```
 
 ```ocaml
-theorem DenoteEquiv.while_congr {B} {S₁ S₂ : Stmt}
-      (hS : S₁ ~ S₂) :
-    Stmt.whileDo B S₁ ~ Stmt.whileDo B S₂ :=
-  by
+theorem DenoteEquiv.while_congr {B} {S1 S2 : Stmt}
+    (hS : S1 ~ S2) :
+    Stmt.whileDo B S1 ~ Stmt.whileDo B S2 :=
+by
     simp [DenoteEquiv, denote] at *
     simp [*]
 ```
@@ -312,31 +320,31 @@ Congruence Rule#[#strong[同余规则]]是把某个等价关系提升到某些�
 
 现在，我们可以通过等式推理证明简单程序等价:
 
-```ocaml
+```txt
 theorem DenoteEquiv.skip_assign_id {x} :
     Stmt.assign x (fun s ↦ s x) ~ Stmt.skip :=
-  by simp [DenoteEquiv, denote, Id]
+by simp [DenoteEquiv, denote, Id]
 ```
 
 ```txt
 theorem DenoteEquiv.seq_skip_left {S} :
     Stmt.skip; S ~ S :=
-  by simp [DenoteEquiv, denote, Id, comp]
+by simp [DenoteEquiv, denote, Id, comp]
 ```
 
 ```txt
 theorem DenoteEquiv.seq_skip_right {S} :
     S; Stmt.skip ~ S :=
-  by simp [DenoteEquiv, denote, Id, comp]
+by simp [DenoteEquiv, denote, Id, comp]
 ```
 
 我们使用 #[#strong[lfp]] 算子定义了 #[#strong[while]] 的语义，但谁知道保证最小不动点存在的单调性是否满足呢？为了消除这种疑虑，我们证明以下定理:
 
 ```txt
 theorem DenoteEquiv.if_seq_while {B S} :
-    Stmt.ifThenElse B (S; Stmt.whileDo B S) Stmt.skip
-    ~ Stmt.whileDo B S :=
-  by
+    Stmt.ifThenElse B (S; Stmt Mold Do B S) Stmt.skip
+    ~ Stmt Mold Do B S :=
+by
     simp [DenoteEquiv, denote]
     apply Eq.symm
     apply lfp_eq
@@ -347,18 +355,17 @@ theorem DenoteEquiv.if_seq_while {B S} :
 
 最后一步应用一个定理来说服 Lean:#[#strong[lfp]] 的参数是单调的。该定理的证明相当单调乏味:
 
-```txt
+```ocaml
 theorem Monotone_while_lfp_arg (S B) :
-    Monotone (fun X ↦ ⟦S⟧ ◯ X ⇃ B ∪ Id ⇃ (fun s ↦ ¬ B s
-   )) :=
-  by
+    Monotone (fun X ↦ [[S]] o X ↘ B ∪ Id ↙ (fun s ↦ ¬ B s )) :=
+by
     apply Monotone_union
-      apply SorryTheorems.Monotone_restrict
-      apply SorryTheorems.Monotone_comp
-        exact Monotone_const
-        exact Monotone_id
-      apply SorryTheorems.Monotone_restrict
-      exact Monotone_const
+    • apply SorryTheorems.Monotone_restrict
+    apply SorryTheorems.Monotone_comp
+    • exact Monotone_const _
+    • exact Monotone_id
+    • apply SorryTheorems.Monotone_restrict
+    exact Monotone_const _
 ```
 
 = 11.9 基于归纳谓词的更简单方法 <section>
@@ -367,15 +374,15 @@ Inductive Predicate Calculus of Inductive Constructions Lean 的#[#strong[归纳
 
 答案是肯定的。首先，回忆一下，类型 #[#strong[Set \(State × State\)]] 和 #[#strong[State → State → Prop]] 是 Lean 中二元关系的等价表示。因此我们可以构造如下 #[#strong[Awhile]]谓词；它类似于自反传递闭包，但会在给定条件 B 变为假时停止:
 
-```ocaml
+```txt
 inductive Awhile (B : State → Prop)
     (r : Set (State × State)) :
-  State → State → Prop
+    State → State → Prop
 where
-  | true {s t u} (hcond : B s) (hbody : (s, t) ∈ r)
-      (hrest : Awhile B r t u) :
+    | true {s t u} (hcond : B s) (hbody : (s, t) ∈ r)
+        (hrest : Awhile B r t u) :
     Awhile B r s u
-  | false {s} (hcond : ¬ B s) :
+    | false {s} (hcond : ¬ B s) :
     Awhile B r s s
 ```
 
@@ -383,9 +390,9 @@ where
 
 ```scala
 def denoteAwhile : Stmt → Set (State × State)
-
-  | Stmt.whileDo B S     =>
-    {(s, t) | Awhile B (denoteAwhile S) s t}
+    :
+    | Stmt Mold Do B S      =>
+        {(s, t) | Awhile B (denoteAwhile S) s t}
 ```
 
 #[#strong[Awhile]] 谓词的引入规则与大步操作语义中的 #[#strong[while]] 规则非常相似。在不同外观的背后，操作语义和指称语义毕竟并没有那么不同。

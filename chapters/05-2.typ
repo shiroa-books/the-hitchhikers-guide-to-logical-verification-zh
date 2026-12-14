@@ -22,21 +22,16 @@ inductive Nat : Type where
 Nat.zero
 
 ```txt
-     Nat.succ Nat.zero
+    Nat.succ Nat.zero
 Nat.succ (Nat.succ Nat.zero)
+    :
 ```
 
 表示类型为 #[#strong[Nat]] 的不同值⸺ 0、0 的后继数、0 的后继数的后继数，以此类Unary Peano Giuseppe Peano推。这种记法被称为#[#strong[一进制]]记法，也叫#[#strong[皮亚诺]]记法，以逻辑学家#[#strong[朱塞佩·皮亚诺]]的名字命名。若想了解在 Lean 中对皮亚诺数的另一种解释（还有一些令人惊叹的电子游戏画面），请参阅凯文·巴扎德（Kevin Buzzard）的文章《计算机能证明定理吗？》。1
 
 类型声明的通用格式为
 
-```txt
-inductive 类型名 (参数 1 : 类型 1) . . . (参数 k : 类型 k) : Type
-  where
-  | 构造子名称 1 : 构造子类型 1
-
-  | 构造子名称 n : 构造子类型 n
-```
+inductive 类型名 \(参数 $""_(1)$ : 类型 $""_(1)$\) ... \(参数 $""_(k)$ : 类型 $""_(k)$\): Type where | 构造子名称 $""_(1)$ : 构造子类型 $""_(1)$ : | 构造子名称 $""_(n)$ : 构造子类型 $""_(n)$
 
 对于自然数，我们可以让 Lean 使用大家熟悉的名称 0、1、2 等等，实际上，预定义的 ℕ 类型就提供了这样的语法糖。不过，使用更详细的表示法能让我们更清楚地了解 Lean 的类型定义。
 
@@ -45,8 +40,7 @@ inductive 类型名 (参数 1 : 类型 1) . . . (参数 k : 类型 k) : Type
 我们可以在 Lean 的任何位置使用 #[#strong[\#print]] 命令来查看之前的定义。例如，在#[#strong[MyNat]] 命名空间内输入 #[#strong[\#print Nat]]，会显示如下信息:
 
 ```txt
-inductive LoVe.MyNat.Nat : Type
-number of parameters: 0
+inductive LoVe.MyNat.Nat : Type number of parameters: 0
 constructors:
 LoVe.MyNat.Nat.zero : Nat
 LoVe.MyNat.Nat.succ : Nat → Nat
@@ -62,7 +56,7 @@ LoVe.MyNat.Nat.succ : Nat → Nat
 
 ```txt
 inductive AExp : Type where
-  | num : ℤ → AExp
+  | num : Z → AExp
   | var : String → AExp
   | add : AExp → AExp → AExp
   | sub : AExp → AExp → AExp
@@ -74,7 +68,7 @@ inductive AExp : Type where
 
 + 对于每个整数 i，项 #[#strong[AExp.num i]] 都是一个 #[#strong[AExp]] 值。（直观上，构造子 #[#strong[AExp.num]]就是把一个整数「包装」为一个算术表达式。）
 + 对于每个字符串 x，项 #[#strong[AExp.var x]] 都是一个 #[#strong[AExp]] 值。
-+ 若 $bold(e _ ( 1 ))$ 和 $bold(e) _ ( z )$ 都是 #[#strong[AExp]] 值，那么#[#strong[AExp.add e₁ e₂]]、#[#strong[AExp.sub e₁ e₂]]、#[#strong[AExp.mul]] $e _ ( 1 ) e _ ( 2 )$ 和#[#strong[AExp.div]] $e _ ( 1 ) e _ ( 2 )$ 也都是 #[#strong[AExp]] 值。
++ 若 $e_(1)$ 和 $e_(2)$ 都是 #[#strong[AExp]] 值，那么#[#strong[AExp.add e₁ e₂]]、#[#strong[AExp.sub e₁ e₂]]、#[#strong[AExp.mul]] $sans(e)_(1)$ $sans(e)_(2)$ 和#[#strong[AExp.div]] $sans(e)_(1)$ $sans(e)_(2)$ 也都是 #[#strong[AExp]] 值。
 
 上述定义穷尽了所有情况。#[#strong[AExp]] 所有可能的取值都只能通过生成规则 1 到 3 构造得到。此外，使用不同生成规则构造出的 #[#strong[AExp]] 值彼此不同。这两条归纳类型的性质可以用 Joseph Goguen 提出的口号来概括:「无垃圾，无混淆」。
 
@@ -86,7 +80,7 @@ public interface AExp { }
 public class Num implements AExp {
     public int num;
 
-     public Num(int num) { this.num = num; }
+    public Num(int num) { this.num = num; }
 }
 
 public class Var implements AExp {
@@ -97,42 +91,44 @@ public class Var implements AExp {
 ```
 
 ```txt
- public class Add implements AExp {
-     public AExp left;
-     public AExp right;
-
-     public Add(AExp left, AExp right)
-     { this.left = left; this.right = right; }
- }
-
- public class Sub implements AExp {
-     public AExp left;
-     public AExp right;
-
-     public Sub(AExp left, AExp right)
-     { this.left = left; this.right = right; }
- }
-
- public class Mul implements AExp {
-     public AExp left;
-     public AExp right;
-
-     public Mul(AExp left, AExp right)
-     { this.left = left; this.right = right; }
-}
-
- public class Div implements AExp {
-     public AExp left;
+public class Add implements AExp {
+    public AExp left;
     public AExp right;
 
-     public Div(AExp left, AExp right)
-     { this.left = left; this.right = right; }
+    public Add(AExp left, AExp right)
+    { this.left = left; this.right = right; }
 }
+
+public class Sub implements AExp {
+    public AExp left;
+    public AExp right;
+
+    public Sub(AExp left, AExp right)
+    { this.left = left; this.right = right; }
+}
+
+public class Mul implements AExp {
+    public AExp left;
+    public AExp right;
+
+    public Mul(AExp left, AExp right)
+    { this.left = left; this.right = right; }
+}
+
+public class Div implements AExp {
+    public AExp left;
+    public AExp right;
+
+    public Div(AExp left, AExp right)
+    { this.left = left; this.right = right; }
+}
+
 在 Python 中，同样的类声明如下：
- class AExp:
+
+class AExp:
     pass
 
- class Num(AExp):
+class Num(AExp):
 ```
 
 = 2.1. 类型定义 <1>
@@ -170,9 +166,9 @@ class Div(AExp):
 
 我们考虑的下一个类型是有限列表:
 
-```txt
+```ocaml
 inductive List (α : Type) where
-  | nil : List α
+  | nil  : List α
   | cons : α → List α → List α
 ```
 
@@ -180,12 +176,12 @@ inductive List (α : Type) where
 
 以下命令显示了构造子的类型:
 
-$( ) & ( ( ) \# sans(c h e c k) sans(L i s t "_" n i l) ) ( ) & ( ( ) \# sans(c h e c k) sans(L i s t "_" c o n s) )$
+#[#strong[\#check List.nil \#check List.cons]]
 
 Lean 的内置列表提供了语法糖来编写列表:
 
 
-$ [ ] quad & "表示" quad sans(L i i s t "_" n "认") sans(x "::" x s) quad & "表示" quad sans(L i i s t "_" c o n s "_" x x s) [sans(x_1"," dots.h "," x_n)] quad & "表示" quad sans(x_1 "::" dots.h "::" x_n "::" [1]) $
+$ ([ ]) & ("表示" quad "List.nil") \ (upright(x) "::" upright(x s)) & ("表示" quad "List.cons x xs") \ ([ upright(x) _ (1), dots , upright(x) _ (upright(n)) ]) & ("表示" quad upright(x) _ (1) "::" dots "::" upright(x) _ (upright(n)) "::" [ ]) $
 
 
 和所有其他二元运算符一样，#[#strong[::]] 运算符的结合优先级低于函数应用。因此，#[#strong[f x:: List.reverse ys]] 会被解析为 #[#strong[\(f x\) :: \(List.reverse ys\)]]。避免不必要的括号是一种良好的编程习惯，因为括号会降低可读性。此外，在中缀运算符两侧加上空格，有助于表达正确的优先级。
@@ -201,7 +197,7 @@ $ [ ] quad & "表示" quad sans(L i i s t "_" n "认") sans(x "::" x s) quad & "
 我们来看一个简单的例子，看看递归是如何工作的。斐波那契数的 Lean 定义如下:
 
 
-$ & mono(d e f f i b : N -> N) & quad | quad mono(0) quad => quad mono(0) & quad | quad mono(1) quad => quad mono(1) & quad | quad mono(n + 2) quad => quad mono(f i b (n + 1) + f i b) $
+$ "def fib: N" -> NN \ | 0 quad => 0 \ | 1 quad => 1 \ | n + 2 => "fib (n + 1) + fib n" $
 
 
 左侧的模式对应于函数的参数。在这里，#[#strong[fib]] 的声明中只有一个类型为 ℕ 的参数，Pattern-Match因此我们只需对一个自然数进行#[#strong[模式匹配]]。当输入具有给定的形式时，相应的模式匹配就会被触发。例如，如果输入是 1，那么模式 1 就会匹配它，并计算对应的右
@@ -216,7 +212,7 @@ $ & mono(d e f f i b : N -> N) & quad | quad mono(0) quad => quad mono(0) & quad
 
 ```txt
 | 模式 1 => 结果 1
-
+......:
 | 模式 n => 结果 n
 ```
 
@@ -225,9 +221,9 @@ $ & mono(d e f f i b : N -> N) & quad | quad mono(0) quad => quad mono(0) & quad
 基本的自然数算术运算，如加法、乘法和幂运算，都可以通过递归来定义。当然，这些运算在 Lean 中已经预定义了（分别为 +、\* 和 ^），但自己实现一遍也是很有意义的练习。我们先从加法开始:
 
 ```txt
-def add : ℕ → ℕ → ℕ
-  | m, Nat.zero => m
-  | m, Nat.succ n => Nat.succ (add m n)
+def add : N → N → N
+    | m, Nat.zero   => m
+    | m, Nat.succ n => Nat.succ (add m n)
 ```
 
 我们对两个参数同时进行模式匹配，区分第二个参数为零和非零的情况。每一次对#[#strong[add]] 的递归调用，都会从第二个参数中剥离出一个 #[#strong[Nat.succ]] 构造子。Lean 允许我们用 0 和 #[#strong[n + 1]] 这样的语法糖来代替 #[#strong[Nat.zero]] 和 #[#strong[Nat.succ n]]。
@@ -246,8 +242,8 @@ def add : ℕ → ℕ → ℕ
 乘法的定义与加法类似:
 
 ```txt
-def mul : ℕ → ℕ → ℕ
-  | _, Nat.zero => Nat.zero
+def mul : N → N → N
+  | _, Nat.zero   => Nat.zero
   | m, Nat.succ n => add m (mul m n)
 ```
 
@@ -259,17 +255,17 @@ def mul : ℕ → ℕ → ℕ
 
 指数（「m 的 n 次方」）有多种定义的方式。我们的第一个方案在结构上与乘法的定义完全相同:
 
-```txt
-def power : ℕ → ℕ → ℕ
-  | _, Nat.zero => 1
+```scala
+def power : N → N → N
+  | _, Nat.zero   => 1
   | m, Nat.succ n => mul m (power m n)
 ```
 
 我们可以将第一个参数 m 提取出来，并作为参数放在函数名旁边，位于引入函数类型的冒号之前（排除该参数 m）:
 
 ```txt
-def powerParam (m : ℕ) : ℕ → ℕ
-  | Nat.zero => 1
+def powerParam (m : N) : N → N
+  | Nat.zero   => 1
   | Nat.succ n => mul m (powerParam m n)
 ```
 
@@ -278,29 +274,28 @@ def powerParam (m : ℕ) : ℕ → ℕ
 还有另一种定义方式，即先引入一个通用的迭代器，然后使用正确的参数来调用它:
 
 ```ocaml
-def iter (α : Type) (z : α) (f : α → α) : ℕ → α
-  | Nat.zero => z
+def iter (α : Type) (z : α) (f : α → α) : N → α
+  | Nat.zero   => z
   | Nat.succ n => f (iter α z f n)
 ```
 
 ```txt
-def powerIter (m n : ℕ) : ℕ :=
-  iter ℕ 1 (mul m) n
+def powerIter (m n : N) : N :=
+    iter N 1 (mul m) n
 ```
 
 #[#strong[iter]] 函数接收一个类型 α，一个「零」值 z，一个一元函数 f，以及一个自然数 n，并计算出
 
-$underbrace (f(f( dots.c (f)_(n "次" )z) dots.c ))$
+$underbrace (f(f( dots.c (f)z) dots.c ))_(n "次" )$
 
 它是高阶函数的一个例子:一种将另一个函数（此处为 f）作为参数的函数。在函数式编程中，函数被视为与其他对象一样的普通对象，可以用作参数或函数的返回结果。在这里，我们使用 #[#strong[iter]] 来计算 m 的 n 次幂:
 
-$underbrace (sans(m u l m)(sans(m u l m)( dots.c (sans(m u l m)1) dots.c )))_(sans(n "次"))$
+$underbrace ("mul m (mul m (∴(mul m 1) ⋯))")_(n"次")$
 
 最后，请注意 #[#strong[powerIter]] 的定义不是递归的。对于不使用模式匹配的非递归函数，其语法简单如下:
 
 ```txt
-def name (参数 1 : 类型 1) . . . (参数 m : 类型 m) : 类型 :=
- 结果
+def name (参数 1 : 类型 1) ... (参数 m : 类型 m) : 类型 := 结果
 ```
 
 = 2.2.2 算术表达式上的递归 <section>
@@ -309,23 +304,23 @@ def name (参数 1 : 类型 1) . . . (参数 m : 类型 m) : 类型 :=
 
 在 Lean 中，其语法非常简洁。我们定义一个函数，并使用模式匹配来区分这六种情况:
 
-```scala
-def eval (env : String → ℤ) : AExp → ℤ
-  | AExp.num i     => i
-  | AExp.var x => env x
-  | AExp.add e₁ e₂ => eval env e₁ + eval env e₂
-  | AExp.sub e₁ e₂ => eval env e₁ - eval env e₂
-  | AExp.mul e₁ e₂ => eval env e₁ * eval env e₂
-  | AExp.div e₁ e₂ => eval env e₁ / eval env e₂
+```txt
+def eval (env : String → Z) : AExp → Z
+  | AExp.num i      => i
+  | AExp.var x      => env x
+  | AExp.add e1 e2 => eval env e1 + eval env e2
+  | AExp.sub e1 e2 => eval env e1 - eval env e2
+  | AExp.mul e1 e2 => eval env e1 * eval env e2
+  | AExp.div e1 e2 => eval env e1 / eval env e2
 ```
 
 请注意，此函数是高阶函数:它接收一个函数 #[#strong[env]]，该函数表示一个将值分配给Environment变量的「#[#strong[环境]]」。在 #[#strong[AExp.var]] 情况下，环境用于求值变量，并在递归情况（#[#strong[AExp.add]]、#[#strong[AExp.sub]]、#[#strong[AExp.mul]] 和 #[#strong[AExp.div]]）中传递。
 
 也许你会担心 #[#strong[AExp.div]] 情况下的除以零问题。让我们看看 #[#strong[\#eval]] 对此有何评价，使用一个将 7 分配给所有变量的环境:
 
-```txt
+```lisp
 #eval eval (fun x ↦ 7) (AExp.div (AExp.var "y") (
-   AExp.num 0))
+    AExp.num 0))
 ```
 
 输出结果是 0。在 Lean 中，除法被方便地定义为一个全函数，当分母为零时返回零。关于为什么这并不危险的清晰解释，请参阅 Buzzard 的博客。2
@@ -336,14 +331,14 @@ def eval (env : String → ℤ) : AExp → ℤ
 
 ```txt
 def append (α : Type) : List α → List α → List α
-  | List.nil,      ys => ys
+  | List.nil,          ys => ys
   | List.cons x xs, ys => List.cons x (append α xs ys)
 ```
 
 #[#strong[append]] 函数接受三个参数:一个类型 α 和两个类型为 #[#strong[List α]] 的列表。
 
 ```txt
-#eval append ℕ [3, 1] [4, 1, 5]
+#eval append N [3, 1] [4, 1, 5]
 #eval append _ [3, 1] [4, 1, 5]
 ```
 
@@ -352,11 +347,9 @@ def append (α : Type) : List α → List α → List α
 2#link("https://xenaproject.wordpress.com/2020/07/05/division-by-zero-in-type-theory-a-faq/")[https:\/\/xenaproject.wordpress.com\/2020\/07\/05\/division-by-zero-in-typetheory-a-faq\/]
 
 ```txt
-def appendImplicit {α : Type} : List α → List α → List
-    α
-  | List.nil,      ys => ys
-  | List.cons x xs, ys => List.cons x (appendImplicit xs
-    ys)
+def appendImplicit {α : Type} : List α → List α → List α
+    List.nil,          ys => ys
+    List.cons x xs, ys => List.cons x (appendImplicit xs ys)
 ```
 
 ```txt
@@ -366,7 +359,7 @@ def appendImplicit {α : Type} : List α → List α → List
 \@ 符号可用于使隐式参数显式化。有时这对于指导 Lean 的解析器是必要的。
 
 ```txt
-#eval @appendImplicit ℕ [3, 1] [4, 1, 5]
+#eval @appendImplicit N [3, 1] [4, 1, 5]
 #eval @appendImplicit _ [3, 1] [4, 1, 5]
 ```
 
@@ -374,7 +367,7 @@ def appendImplicit {α : Type} : List α → List α → List
 
 ```txt
 def appendPretty {α : Type} : List α → List α → List α
-  | [],     ys => ys
+  | [],          ys => ys
   | x :: xs, ys => x :: appendPretty xs ys
 ```
 
@@ -382,7 +375,7 @@ def appendPretty {α : Type} : List α → List α → List α
 
 ```txt
 def reverse {α : Type} : List α → List α
-  | []     => []
+  | []          => []
   | x :: xs => reverse xs ++ [x]
 ```
 
@@ -395,47 +388,48 @@ Lean 既是证明助手又是编程语言的原因在于，我们可以对定义
 以下是关于第 2.2 节中定义的加法、乘法和列表反转操作的真陈述示例:
 
 ```python
-theorem add_comm (m n : ℕ) :
+theorem add_comm (m n : N) :
     add m n = add n m :=
-  sorry
+    sorry
 ```
 
 = 2.3. 定理陈述 <1>
 
-```txt
- theorem add_assoc (l m n : ℕ) :
-     add (add l m) n = add l (add m n) :=
-   sorry
+```verilog
+theorem add_assoc (l m n : N) :
+    add (add l m) n = add l (add m n) :=
+    sorry
 
- theorem mul_comm (m n : ℕ) :
-     mul m n = mul n m :=
-   sorry
+theorem mul_comm (m n : N) :
+    mul m n = mul n m :=
+    sorry
 
- theorem mul_assoc (l m n : ℕ) :
-     mul (mul l m) n = mul l (mul m n) :=
-   sorry
+theorem mul_assoc (l m n : N) :
+    mul (mul l m) n = mul l (mul m n) :=
+    sorry
 
- theorem mul_add (l m n : ℕ) :
-     mul l (add m n) = add (mul l m) (mul l n) :=
-   sorry
+theorem mul_add (l m n : N) :
+    mul l (add m n) = add (mul l m) (mul l n) :=
+    sorry
 
- theorem reverse_reverse {α : Type} (xs : List α) :
-     reverse (reverse xs) = xs :=
-   sorry
+theorem reverse_reverse {α : Type} (xs : List α) :
+    reverse (reverse xs) = xs :=
+    sorry
+
 其一般形式为
 
- theorem name (参数 1 : 类型 1) . . . (参数 m : 类型 m) :
-     :=
-   证明
+theorem name (参数₁ : 类型₁)...(参数ₘ : 类型ₘ) :
+    陈述 :=
+    证明
 ```
 
 #[#strong[:=]] 符号将定理的陈述与其证明隔开。#[#strong[theorem]] 的语法与没有模式匹配的 #[#strong[def]]命令非常相似，用 #[#strong[statement]] 代替 #[#strong[type]]，用 #[#strong[proof]] 代替 #[#strong[result]]。在上面的例子中，我们放置了标记 #[#strong[sorry]] 作为实际证明的占位符。这个标记字面上是向未来的读者和 Lean 表示道歉，因为缺乏证明。这也是值得担心的一个理由，直到我们设法消除它。在第 3 章和第 4 章中，我们将看到如何实现这一点。
 
 带有 #[#strong[sorry]] 证明的 #[#strong[theorem]] 命令的直观语义是:「这个命题应该是可以证明的，但我还没有进行证明⸺抱歉。」有时，我们想表达一个相关的想法，即:「让我们假设这个命题成立。」Lean 为此提供了 #[#strong[axiom]] 命令，通常与 #[#strong[opaque]] 结合使用。例如:
 
-```python
-opaque a : ℤ
-opaque b : ℤ
+```txt
+opaque a : Z
+opaque b : Z
 
 axiom a_less_b :
     a < b
@@ -443,10 +437,7 @@ axiom a_less_b :
 
 在 #[#strong[opaque]] 命令之后，除了它们的类型之外，我们没有关于 a 和 b 的任何信息。公理指定了它们应该具有的性质。该命令的通用格式为:
 
-```txt
-axiom name (参数 1 : 类型 1) . . . (参数 m : 类型 m) :
-   陈述
-```
+axiom name \(参数 $""_(1)$ : 类型 $""_(1)$ \) ... \(参数 $""_(m)$ : 类型 $""_(m)$ \): 陈述
 
 公理是危险的，因为它们可能导致逻辑不一致，从而使我们能够推导出 #[#strong[False]]。例如，如果我们添加第二个公理陈述 #[#strong[a \> b]]，我们就可以很容易地推导出 #[#strong[False]]。交Certified Programs and Proofs互式定理证明的历史充满了不一致的公理。这里有一个轶事:在 2020 年的「#[#strong[认证程序与证明]]」会议上，一篇提交的论文因为一个有缺陷的公理而被拒绝，其中一位同行评审员从中推导出了 #[#strong[False]]。3因此，我们通常会避免使用公理。
 

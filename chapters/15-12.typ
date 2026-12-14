@@ -12,31 +12,31 @@ Dependent Type Theory Term
 在#[#strong[依值类型论]]中，不仅所有项都有类型，所有类型也都有类型。我们已经多次见到这种情况。PAT 原理告诉我们把证明看作项，把命题看作类型。例如，定理
 
 
-$ ( o A n d . i n t r o : forall a b , a -> b -> a and b ) $
+$ "And. intro": forall a b, a -> b -> a and b $
 
 
 实际上是一个类型为 #[#strong[∀a b, a → b → a ∧ b]] 的项 #[#strong[]]，而这个类型本身又有一个类型:
 
 
-$ mono(forall a b "," a -> b -> a and b : P r o p) $
+$ forall "a" "b", "a" -> "b" -> "a" and "b": "Prop" $
 
 
 那么 #[#strong[Prop]] 的类型是什么？#[#strong[Prop]] 与我们目前构造出的几乎所有类型都拥有相同的类型:
 
 
-$ ( P r o p ) : ( T y p e ) $
+$ "Prop": "Type" $
 
 
 #[#strong[Type]] 的类型又是什么？最简单的方案是令 #[#strong[Type : Type]]，但这一选择会导致 Girard悖论，即类型论中对应于 Russell 悖论的东西。为了避免不一致性，我们需要一个新的、更大的类型来容纳 #[#strong[Type]], 并称之为 #[#strong[Type 1]]。#[#strong[Type 1]] 本身的类型是 #[#strong[Type 2]]，依此类推:
 
 
-$ & sans(T y p e) quad : sans(T y p e) mono(1) & sans(T y p e) mono(1) : sans(T y p e) mono(2) & sans(T y p e) mono(2) : sans(T y p e) mono(3) $
+$ "Type": "Type 1" \ "Type 1": "Type 2" \ "Type 2": "Type 3" $
 
 
-事实上，不带参数的 #[#strong[Type]] 是 #[#strong[Type 0]] 的缩写。如果我们想把 #[#strong[Prop]] 纳入这个层级，可以使用语法 #[#strong[Sort u]]，其中 #[#strong[Sort 0]] 是 #[#strong[Prop]] 的别名，而 $upright(( S o r t )) ( u + 1 )$ 是#[#strong[Type u]] 的别名。这个层级由下面的类型判断刻画:
+事实上，不带参数的 #[#strong[Type]] 是 #[#strong[Type 0]] 的缩写。如果我们想把 #[#strong[Prop]] 纳入这个层级，可以使用语法 #[#strong[Sort u]]，其中 #[#strong[Sort 0]] 是 #[#strong[Prop]] 的别名，而 #[#strong[Sort \(u + 1\)]] 是#[#strong[Type u]] 的别名。这个层级由下面的类型判断刻画:
 
 
-$ overline(sans(C) tack.r sans(S o r t) sans(u) : sans(S o r t) (sans(u) + 1)) sans(S o l a r) $
+$ overline((C tack.r "Sort" u : "Sort" (u + 1))) ^ ("SORT") $
 
 
 Universe
@@ -45,7 +45,7 @@ Universe Level
 
 所有这些包含其他类型的类型称为#[#strong[宇宙]]，表达式 #[#strong[Sort u]] 中的 u 称为#[#strong[宇宙层级]]。尽管宇宙层级看起来像是类型 ℕ 的项，但实际上它们甚至不是项。
 
-除了到处写 #[#strong[Type]] 外，你也可以写 #[#strong[Type \_]]，让定理稍微更一般一些，而不必考虑宇宙层级。Lean 随后会创建一个新的宇宙变量。这有助于维持一种错觉:我们仿佛工作在一个方便的逻辑中，其中 $( sans(T y p e) ) : ( sans(T y p e) )$ 成立，但又不会引入任何悖论。实践中，对大多数计算机科学和数学而言，#[#strong[Type 0]] 已经足够大。
+除了到处写 #[#strong[Type]] 外，你也可以写 #[#strong[Type \_]]，让定理稍微更一般一些，而不必考虑宇宙层级。Lean 随后会创建一个新的宇宙变量。这有助于维持一种错觉:我们仿佛工作在一个方便的逻辑中，其中 #[#strong[Type : Type]] 成立，但又不会引入任何悖论。实践中，对大多数计算机科学和数学而言，#[#strong[Type 0]] 已经足够大。
 
 = 12.2 Prop 的特殊性 <prop>
 
@@ -53,41 +53,41 @@ Universe Level
 
 = 12.2.1 非直谓性 <section>
 
-从其他类型构造新类型时（例如从 #[#strong[α : Type u]] 和 #[#strong[β : Type v]] 构造 $alpha -> beta$ ），新构造的类型比它的每个组成部分都更复杂，因此自然应将它放入所涉及的最大宇宙中（例如 $frak( a ) -> frak( ( beta ) ) : sans(T y p e) ( sans(m a x) sans(u) sans(v) )$ ）。Lean 正是这样做的。下面的类型规则一般性地表达了依值类型中的这一思想:
+从其他类型构造新类型时（例如从 #[#strong[α : Type u]] 和 #[#strong[β : Type v]] 构造 $alpha -> beta$ ），新构造的类型比它的每个组成部分都更复杂，因此自然应将它放入所涉及的最大宇宙中（例如 $alpha -> beta : "Type" ( max union v)$ ）。Lean 正是这样做的。下面的类型规则一般性地表达了依值类型中的这一思想:
 
 
-$ frac(sans(C) tack.r sans(o) : sans(T y p e) sans(u) quad sans(C) "," sans(x) : sans(o) tack.r sans(tau) [ sans(x) ] : sans(T y p e) sans(v), sans(C) tack.r ( sans(x) : sans(o) ) -> sans(tau) [ sans(x) ] : sans(T y p e) sans(( m a x u v ))) sans(A R R O W) sans(- T y P E) $
+$ frac(C tack.r sigma : "Type u" quad C "," x : sigma tack.r tau [ x ] : "Type v", C tack.r (x : sigma ) -> tau [ x ] : "Type (max u v)") _ ("ARROW-TYPE") $
 
 
 Predicativity
 
 #[#strong[Type]] 宇宙的这种行为称为#[#strong[直谓性]]。一般来说，直谓性意味着对象#[#strong[不可以]]通过一个范围涵盖该对象自身的量词来定义。
 
-然而，让 #[#strong[Prop]] 表现得不同会很方便。我们希望表达式 $forall sans(n):sans(N),sans(n)=sans(n)$ 具有类型 $sans(P r o p)$ ，毕竟它是一个命题。展开 ∀ 的语法糖后，这个表达式与 $( sans(n) : sans(N) ) -> sans(n) = sans(n)$相同。如果这里是 Type 而不是 #[#strong[Prop]]，上面的类型规则会给出
+然而，让 #[#strong[Prop]] 表现得不同会很方便。我们希望表达式 $forall n:NN,n = n$ 具有类型 #[#strong[Prop]] ，毕竟它是一个命题。展开 ∀ 的语法糖后，这个表达式与 $(n:NN) -> n = n$相同。如果这里是 #[#strong[Type]] 而不是 #[#strong[Prop]]，上面的类型规则会给出
 
 
-$ ( sans(n) : sans(N) ) -> sans(n) = sans(n) : sans(T y p e) $
+$ (n: NN) -> n = n: "Type" $
 
 
-为了仍然强制 $forall sans(n):sans(N),sans(n)=sans(n)$ 这样的表达式具有类型 #[#strong[Prop]]，我们需要一条特殊的类型规则，处理主体为 #[#strong[Prop]] 的 ∀ 表达式:
+为了仍然强制 $forall n:NN,n = n$ 这样的表达式具有类型 #[#strong[Prop]]，我们需要一条特殊的类型规则，处理主体为 #[#strong[Prop]] 的 ∀ 表达式:
 
 
-$ frac(sans(C) tack.r sans(o) : sans(S o r t u) wide sans(C) "," sans(x) : sans(o) tack.r sans(tau) [ sans(x) ] : sans(P r o p), sans(C) tack.r ( sans(Y x) : sans(o) , sans(tau) [ sans(x) ] ) : sans(P r o p)) sans(A R R O W - P R O P) $
+$ frac(C tack.r sigma : "Sort u" quad C "," x : sigma tack.r tau [ x ] : "Prop", C tack.r ( forall x : sigma , tau [ x ]) : "Prop") _ ("ARROW - PROP") $
 
 
 该规则给出
 
 
-$ forall sans(n) : sans(N) , sans(n) = sans(n) : sans(P r o p) $
+$ forall n: NN, n = n: "Prop" $
 
 
 正如我们所希望的那样。上面的两条类型规则可以概括为单条规则
 
 
-$ frac(sans(C r o : S o r t u) quad sans(C "," x : o r t [ x ] : S o r t v), sans(C r) ( sans(x : o) ) -> tau [ sans(x) ] : sans(S o r t) ( sans(i m a x) sans(u v) )) mono(A R R O W) $
+$ frac(C tack.r sigma : "Sort u" quad C "," x : sigma tack.r tau [ x ] : "Sort v", C tack.r (x : sigma ) -> tau [ x ] : "Sort (imax u v)") _ ("ARROW") $
 
 
-其中 $sans(i m a x) u p l u s theta = theta$ ，并且 $upright(i m a x) union (v+1) = upright(max) union (v+1).$ 。这种行为称为 #[#strong[Prop]] 的Impredicativity#[#strong[非直谓性]]。一般来说，非直谓性意味着对象#[#strong[可以]]通过一个范围涵盖它自身的量词来定义。
+其中 #[#strong[imax u 0 = 0]] ，并且 #[#strong[imax u \(v + 1\) = max u \(v + 1\)]] 。这种行为称为 #[#strong[Prop]] 的Impredicativity#[#strong[非直谓性]]。一般来说，非直谓性意味着对象#[#strong[可以]]通过一个范围涵盖它自身的量词来定义。
 
 = 12.2.2 证明无关性 <section>
 
@@ -95,20 +95,24 @@ Proof Irrelevance
 
 #[#strong[Prop]] 和 #[#strong[Type]] 的第二个区别是#[#strong[证明无关性]]。它意味着同一命题 a 的任意两个证明都是相等的:
 
-$& ( mono(t h e o r e m ~ p r o o f "_" i r r e l ~ ( a : P r o p ) ~ ( h "_" ~ h "_" ~ : ~ a ) ~ :) ) & ( wide mono(h "_" = h "_" : :) ) & ( wide mono(b y ~ "_" r f l) )$
+```python
+theorem proof_irrel {a : Prop} (h1 h2 : a) :
+    h1 = h2 :=
+by rfl
+```
 
 在 Lean 中，这一等式是在计算意义下的#[#strong[语法等价]]，因此允许我们使用 #[#strong[rfl]] 策略。将命题看作类型、将证明看作该类型的元素时，证明无关性意味着一个命题要Inhabitant么是空类型，要么恰好有一个#[#strong[居留元]]。如果命题是空类型，它就是假的；如果命题恰好有一个居留元，它就是真的。如本章稍后将看到的，证明无关性在对依值类型进行推理时非常有用。
 
 在第 6.3 节中，我们看到过一幅并排描绘 #[#strong[Bool]] 和#[#strong[Prop]] 解释的图。那幅图没有考虑证明无关性，并为同一个命题显示了多个证明。现在我们知道这并不准确。下面是修订后的图:
 
 
-$ s c r i p t s t y l e ( B o o l ) : quad b o x e d ( quad b o x e d ( quad ) quad ) quad upright(P r o p) : quad b o x e d ( quad b o x e d ( quad ) quad b o x e d ( quad ) quad ) $
+$ "Bool:" & "Prop:" \ h l i n e $
 
 
 如果我们在脑中把 #[#strong[Bool]] 的两个元素（#[#strong[false]] 和 #[#strong[true]]）与 #[#strong[Prop]] 的两个类型（#[#strong[False]] 和 #[#strong[True]]）对应起来，就会看到 #[#strong[Prop]] 几乎与 #[#strong[Bool]] 相同，只是类型为 #[#strong[Prop]]的命题可以按照 PAT 原理存储证明。下表总结了这种情况:
 
 
-$ ( mono(f r u e . i n t r o : T r u e : P r o p) ) ( mono(f r a l s e) ) ( mono(f r u e) ) ( mono(t r u e) ) ( mono(F a l s e : P r o p) ) ( mono(: T r u e) ) ( mono(: T r u e) ) ( mono(: B o o l) ) ( mono(: T y p e) ) ( mono(: B o o l) ) ( mono(: T y p e) ) $
+$ & "False:Prop" \ "True.intro:True:Prop" \ "false:Bool:Type" \ "true:Bool:Type" $
 
 
 为了让证明无关性成立，Lean 必须放弃归纳谓词的「无混淆」性质。事实上，Inductive Predicate同一命题的各种证明当然应当被「混淆」。这只涉及#[#strong[归纳谓词]]（例如 #[#strong[Even]]），而不涉Inductive Type及一般的#[#strong[归纳类型]]（例如 #[#strong[List α]]）。
@@ -123,7 +127,7 @@ $ ( mono(f r u e . i n t r o : T r u e : P r o p) ) ( mono(f r a l s e) ) ( mono
 
 ```txt
 -- fails
-def unsquare (i : ℤ) (hsq : ∃j, i = j * j) : ℤ :=
+def unsquare (i : Z) (hsq : ∃j, i = j * j) : Z :=
   match hsq with
   | Exists.intro j _ => j
 ```
@@ -167,15 +171,17 @@ inductive Nonempty (α : Sort u) : Prop
 
 ```txt
 theorem Nat.Nonempty :
-    Nonempty ℕ :=
-  Nonempty.intro 0
+    Nonempty N :=
+Nonempty.intro 0
 ```
 
 由于 #[#strong[Nonempty]] 居于 #[#strong[Prop]]，大消去不可用，因此我们不能提取在 #[#strong[Nonempty α]]的证明中使用的那个元素。
 
 在 Lean 中，选择公理采取函数的形式:给定 #[#strong[Nonempty α]] 的证明，它返回一个任意的 α 值:
 
-$( C l a s s i c a l "_" c h o i c e ) \{ ( a : S o r t u ) \} : ( N o n e m p t y a -> a )$
+```txt
+Classical.choice {α : Sort u} : Nonempty α → α
+```
 
 我们无法知道返回的元素是否与用于证明 #[#strong[Nonempty α]] 的元素相同。它只是 α的一个任意元素。
 
@@ -185,18 +191,24 @@ $( C l a s s i c a l "_" c h o i c e ) \{ ( a : S o r t u ) \} : ( N o n e m p t
 
 函数 #[#strong[Classical.choose]] 称为#[#strong[希尔伯特选择算子]]。如果我们不关心具体是哪一个，它能帮助我们找到 #[#strong[∃a : α, p a]] 的一个见证。它的伴随定理 #[#strong[Classical.choose\_spec]]给出一个证明，说明该见证确实是一个见证。
 
-$( & ( wide ( ( C l a s s i c a l "_" c h o o s e : ( exists a : a , p a ) -> a ) ) ) & ( ( ( C l a s s i c a l "_" c h o o s e "_" s p e c : forall h : ( exists a : a , p a ) , p ( C l a s s i c a l "_" c h o o s e h ) ) ) ) )$
+```txt
+Classical.choose : (∃a : α, p a) → α
+Classical.choose_spec : ∀h : (∃a : α, p a), p (Classical.choose h)
+```
 
 直观上，选择算子告诉我们:「说服我存在一个满足 p 的元素，我就给你这样一个元素。」
 
 我们也可以推导出传统形式的选择公理:
 
-$& ( mono(C l a s s i c a l "_" a x i o m 0 f C h o i c e) ( mono(a p) : mono(T y p e) ) \{ mono(R) : mono(a) -> mono(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(m a t)))))))))))))))))))$
+```txt
+Classical.axiomOfChoice (α β : Type) {R : α → β → Prop} :
+(∀x : α, ∃y : β, R x y) → (∃f : α → β, ∀x : α, R x (f x))
+```
 
 从选择公理以及#[#strong[命题外延性]] 和 #[#strong[函数外延性]]（#[#strong[propext]]、#[#strong[funext]]）出发，我Law of Excluded Middle们可以推导出#[#strong[排中律]]:
 
 
-$ ( C l a s s i c a l "_" e m : forall a : P r o p , a v "_" a ) $
+$ "Classical.em": forall a: "Prop, a v - a" $
 
 
 有了排中律，每个命题都是#[#strong[可判定]]的。这意味着我们可以基于某个命题是否为真进行分类讨论，从而构造证明。
@@ -225,15 +237,15 @@ Subtyping
 
 ```txt
 inductive Finset (α : Type) : Type where
-  | empty : Finset α
+  | empty  : Finset α
   | insert : α → Finset α → Finset α
 ```
 
 都会失败，因为给定集合可能有多个表示。例如，#[#strong[{1, 2}]] 可以用以下任何一种方式表示，甚至还有更多方式:
 
 ```python
-         Finset.insert 1 (Finset.insert 2 Finset.empty)
-         Finset.insert 2 (Finset.insert 1 Finset.empty)
+    Finset.insert 1 (Finset.insert 2 Finset.empty)
+    Finset.insert 2 (Finset.insert 1 Finset.empty)
 Finset.insert 1 (Finset.insert 1 (Finset.insert 2 Finset.empty))
 ```
 
@@ -249,14 +261,14 @@ Finset.insert 1 (Finset.insert 1 (Finset.insert 2 Finset.empty))
 
 ```txt
 def FullTree (α : Type) : Type :=
-  {t : Tree α // IsFull t}
+    {t : Tree α // IsFull t}
 ```
 
 这是以下定义的语法糖
 
 ```txt
 def FullTree (α : Type) : Type :=
-  @Subtype (Tree α) IsFull
+    @Subtype (Tree α) IsFull
 ```
 
 其中 #[#strong[Subtype]] 定义如下:
@@ -268,17 +280,17 @@ inductive Subtype {α : Type} (p : α → Prop) : Type
 
 #[#strong[FullTree]] 的元素本质上是依值类型化的偶对，其中第一个分量是一棵树 t，第二个分量是 t 为满的证明。例如，下面定义了一棵空的满二叉树，以及一棵由单个标记为 6 的内部节点组成的满二叉树:
 
-```txt
-def nilFullTree : FullTree ℕ :=
+```scala
+def nilFullTree : FullTree N :=
   Subtype.mk Tree.nil IsFull.nil
 
-def fullTree6 : FullTree ℕ :=
+def fullTree6 : FullTree N :=
   Subtype.mk (Tree.node 6 Tree.nil Tree.nil)
     (by
-       apply IsFull.node
-       apply IsFull.nil
-       apply IsFull.nil
-       rfl)
+      apply IsFull.node
+      apply IsFull.nil
+      apply IsFull.nil
+      rfl)
 ```
 
 给定一个类型为 #[#strong[FullTree]] 的值，我们可以通过 #[#strong[Subtype.val]] 和 #[#strong[Subtype.property]]取回它的两个分量:
@@ -310,8 +322,8 @@ def FullTree.mirror {α : Type} (t : FullTree α) :
 ```txt
 Subtype.mk (LoVe.mirror (Subtype.val t))
   (by
-     apply IsFull_mirror
-     apply Subtype.property t)
+    apply IsFull_mirror
+    apply Subtype.property t)
 ```
 
 输入是子类型 #[#strong[FullTree]] 的一个元素 t。我们把 t 分解为 #[#strong[Subtype.val t : Tree]] 和 #[#strong[Subtype.property t : IsFull t]]。我们使用前面的 #[#strong[mirror]] 函数反转t 的树分量，并使用定理 #[#strong[IsFull\_mirror]] 以及 t 的性质分量，来证明条件 #[#strong[IsFull \(mirror \(Subtype.val t\)\)]]。
@@ -328,9 +340,9 @@ Subtype.eq : Subtype.val ?a = Subtype.val ?b → ?a = ?b
 
 ```txt
 theorem FullTree.mirror_mirror {α : Type}
-      (t : FullTree α) :
+    (t : FullTree α) :
     (FullTree.mirror (FullTree.mirror t)) = t :=
-  by
+by
     apply Subtype.eq
     simp [FullTree.mirror, LoVe.mirror_mirror]
 ```
@@ -348,8 +360,8 @@ mirror (mirror (Subtype.val t)) = Subtype.val t
 作为第二个例子，考虑下面的#[#strong[向量]]定义:
 
 ```scala
-def Vector (α : Type) (n : ℕ) : Type :=
-  {xs : List α // List.length xs = n}
+def Vector (α : Type) (n : N) : Type :=
+    {xs : List α // List.length xs = n}
 ```
 
 向量被定义为具有给定长度的列表。对于列表而言，所有长度的列表只有一个类型。对于向量而言，每个向量长度都有一个专门的类型。这一方案的优点是，向
@@ -359,18 +371,18 @@ Scalar Product量加法和#[#strong[标量积]]等操作要求所涉及的两个
 可以使用 #[#strong[Subtype.mk]] 从列表构建向量:
 
 ```txt
-def vector123 : Vector ℤ 3 :=
-  Subtype.mk [1, 2, 3] (by rfl)
+def vector123 : Vector Z 3 :=
+    Subtype.mk [1, 2, 3] (by rfl)
 ```
 
 向量上的基本操作可以通过以下方式定义:用 #[#strong[Subtype.val]] 和 #[#strong[Subtype.property]]分解向量，操作底层列表，然后用 #[#strong[Subtype.mk]] 重新组合。例如，我们可以如下定Componentwise Negation义整数向量的#[#strong[逐分量取负]]:
 
 ```ocaml
-def Vector.neg {n : ℕ} (v : Vector ℤ n) : Vector ℤ n :=
-  Subtype.mk (List.map Int.neg (Subtype.val v))
+def Vector.neg {n : N} (v : Vector Z n) : Vector Z n :=
+    Subtype.mk (List.map Int.neg (Subtype.val v))
     (by
-       rw [List.length_map]
-       exact Subtype.property v)
+        rw [List.length_map]
+        exact Subtype.property v)
 ```
 
 我们使用函数 #[#strong[List.map]] 对底层列表的每个条目取负，并使用定理 #[#strong[List.length\_map]]说明这不会改变列表长度。
@@ -378,9 +390,9 @@ def Vector.neg {n : ℕ} (v : Vector ℤ n) : Vector ℤ n :=
 使用 #[#strong[Subtype.eq]]，我们可以证明下面关于 #[#strong[Vector.neg]] 的定理:
 
 ```txt
-theorem Vector.neg_neg (n : ℕ) (v : Vector ℤ n) :
+theorem Vector.neg_neg (n : N) (v : Vector Z n) :
     Vector.neg (Vector.neg v) = v :=
-  by
+by
     apply Subtype.eq
     simp [Vector.neg]
 ```
@@ -409,92 +421,94 @@ theorem Vector.neg_neg (n : ℕ) (v : Vector ℤ n) :
 
 构造商类型的先决条件是一个基类型 τ，以及一个等价关系#[#strong[R : τ → τ → Prop]]，它指定基类型中的哪些元素将在商中被视为相等。为了构造商类型，我们首先需要Equivalence Relation Setoid证明 R 是 τ 上的#[#strong[等价关系]]。配备了等价关系的类型 τ 称为集族。在 Lean 中，Setoid Type Class是一个#[#strong[类型类]]。我们可以使用命令声明一个实例
 
-```txt
+```lisp
 instance τ.Setoid : Setoid τ :=
-  { r    := R
-   iseqv :=
-     { refl := …
-       symm :=
-       trans := … } }
+{ r       := R
+    iseqv :=
+    { refl   := ...
+        symm   := ...
+        trans := ... } }
 ```
 
-其中省略号代表相应性质缺失的证明。此外，这个实例声明为 #[#strong[R a b]] 引入了记法$a approx b _ ( 0 )$ 更重要的是，我们现在可以使用商类型 #[#strong[Quotient τ.Setoid]] 了。
+其中省略号代表相应性质缺失的证明。此外，这个实例声明为 #[#strong[R a b]] 引入了记法$a approx b_(0)$ 更重要的是，我们现在可以使用商类型 #[#strong[Quotient τ.Setoid]] 了。
 
 每个元素 #[#strong[a : τ]] 都属于 #[#strong[Quotient τ.Setoid]] 中的某个元素，该元素由 #[#strong[Quotient.mk τ.Setoid a]] 给出，其中
 
 
-$ mono(Q u o t i e n t "_" m k) \{ frak( a ) : mono(T y p e) \} -> ( frak( s ) : mono(S e t o i d) frak( a ) ) -> frak( a ) -> mono(Q u o t i e n t) frak( s ) $
+$ "Quotient.mk" \{ alpha : "Type" \} -> (s: "Setoid" alpha ) -> alpha -> "Quotient s" $
 
 
 表达式 #[#strong[Quotient.mk τ.Setoid a]] 颇为冗长。幸运的是，Lean 允许我们把它缩写为 #[#strong[⟦a⟧]]。
 
 下面的公理保证，满足 R 的元素对在商类型中确实相等:
 
-$( Q u o t i e n t "_" s o u n d \{ a b : tau \} : a s b -> [ a ] overline(Delta) [ b ] )$
+```txt
+Quotient.sound {a b : τ} : a ≈ b → [[a]] = [[b]]
+```
 
 一个陈述了其逆命题的定理:
 
 
-$ ( Q u o t i e n t "_" e x a c t \{ a b : tau \} : [ a ] = [ b ] -> a approx b ) $
+$ "Quotient.exact" \{ a b: tau \} : [ [ a ] ] = [ [ b ] ] -> a approx b $
 
 
 最后，我们可以使用 #[#strong[Quotient.lift]]，把类型为 #[#strong[τ → υ]] 的函数提升到 #[#strong[Quotient τ.Setoid → υ]]，其中 υ 是某个任意类型；它满足下面这个在计算意义下的语法等式。给定某个 #[#strong[f : τ → υ]]，以及 #[#strong[h : ∀a b, a ≈ b → f a = f b]]，我们有
 
 
-$ mono(Q u o t i e n t "_" l i f t f h [ overline(a) ] = f a) $
+$ "Quotient. lift f h" [ [ a ] ] = f a $
 
 
 对所有 #[#strong[a : τ]] 成立。参数 h 是 f 与 ≈ #[#strong[兼容]]的证明；换言之，它不会区分 ≈-等价的参数。
 
 = 12.5.1 第一个例子:整数 <section>
 
-作为商类型的第一个例子，我们将构造整数。一种方便的方法是在自然数偶对上构造商。其思想是，自然数偶对 $( p , n )$ 表示整数 $p - n _ ( 0 )$ 这样，我们可以用 $( p , theta )$表示所有非负整数 p，用 $( 0 , n )$ 表示所有负整数 $- sans(n) _ ( 0 )$ 我们还会得到同一整数的更多表示；例如，#[#strong[\(7, 0\)]]、#[#strong[\(8, 1\)]]、#[#strong[\(9, 2\)]] 和 #[#strong[\(10, 3\)]] 都表示整数 $7 _ ( circle.tiny )$
+作为商类型的第一个例子，我们将构造整数。一种方便的方法是在自然数偶对上构造商。其思想是，自然数偶对 #[#strong[\(p, n\)]] 表示整数 #[#strong[p - n]]。 这样，我们可以用 #[#strong[\(p, 0\)]]表示所有非负整数 p，用 \(θ, n\) 表示所有负整数 - $n_( circle.tiny )$ 我们还会得到同一整数的更多表示；例如，#[#strong[\(7, 0\)]]、#[#strong[\(8, 1\)]]、#[#strong[\(9, 2\)]] 和 #[#strong[\(10, 3\)]] 都表示整数 7。
 
-首先，我们需要注册想要使用的等价关系。当 $p _ ( 1 ) - n _ ( 1 )$ 与 $p _ ( z ) - n _ ( z )$ 给出同一个整数时，我们希望两个偶对 $( sans(p) _ ( 1 ) , sans(n) _ ( 1 ) )$ 和 $( p _ ( z ) , n _ ( z ) )$ 相等。然而，条件 $p_(1)-n_(1)=p_(2)-n_(2)$不可行，因为 ℕ 上的减法行为不佳（例如 $9 - 1 = 9$ ）。因此，我们改用依赖加法的条件 $p_(1) + n_(2) = p_(2) + n_(1)$ 。
+首先，我们需要注册想要使用的等价关系。当 $p_(1)-n_(1)$ 与 $p_(2)-n_(2)$ 给出同一个整数时，我们希望两个偶对 $(p_(1), n_(1))$ 和 $(p_(2), n_(2))$ 相等。然而，条件 $p_(1) - n_(1) = p_(2) - n_(2)$不可行，因为 ℕ 上的减法行为不佳（例如 $Theta - 1 = Theta$ ）。因此，我们改用依赖加法的条件 $p_(1)+n_(2)=p_(2)+n_(1)$ 。
 
 Reflexivity Symmetry Transitivity我们给出等价关系的定义，随后证明它具有#[#strong[自反性]]、#[#strong[对称性]]和#[#strong[传递性]]:
 
 ```txt
-    instance Int.Setoid : Setoid (ℕ × ℕ) :=
-      { r :=
-          fun (p₁, n₁) (p₂, n₂) ↦
-           p₁ + n₂ = p₂ + n₁
-        iseqv :=
-          { refl :=
-             by
-               intro pn
-               rfl
-            symm :=
-             by
-                intro pn₁ pn₂ h
-               simp [h]
-            trans :=
-             by
-               intro pn₁ pn₂ pn₃ h₁₂ h₂₃
-               linarith } }
-现在我们可以用 ≈ 表示该等价关系：
-    theorem Int.Setoid_Iff (p₁ n₁ p₂ n₂ : ℕ) :
+instance Int.Setoid : Setoid (N × N) :=
+    { r :=
+        fun (p₁, n₁) (p₂, n₂) ↦
+            p₁ + n₂ = p₂ + n₁
+    iseqv :=
+    { refl :=
+        by
+            intro pn
+            rfl
+        symm :=
+        by
+            intro pn₁ pn₂ h
+            simp [h]
+        trans :=
+        by
+            intro pn₁ pn₂ pn₃ h₁₂ h₂₃
+            linarith } }
+现在我们可以用 ≈ 表示该等价关系:
+    theorem Int.Setoid_Iff (p₁ n₁ p₂ n₂ : N) :
         (p₁, n₁) ≈ (p₂, n₂) ↔ p₁ + n₂ = p₂ + n₁ :=
-      by rfl
-   随后我们可以把整数定义为
+        by rfl
+    随后我们可以把整数定义为
     def Int : Type :=
-      Quotient Int.Setoid
-   我们可以把整数零定义为
+        Quotient Int.Setoid
+我们可以把整数零定义为
 ```
 
 = 12.5. 商类型 <2>
 
 ```txt
 def Int.zero : Int :=
-  ⟦(0, 0)⟧
+[[(0, 0)]
 ```
 
 事实上，任何形如 #[#strong[⟦\(m, m\)⟧]] 的项都表示零:
 
-```txt
-theorem Int.zero_Eq (m : ℕ) :
-    Int.zero = ⟦(m, m)⟧ :=
-  by
+```python
+theorem Int.zero_Eq (m : N) :
+    Int.zero = [[(m, m)] :=
+by
     rw [Int.zero]
     apply Quotient.sound
     rw [Int.Setoid_Iff]
@@ -506,29 +520,28 @@ theorem Int.zero_Eq (m : ℕ) :
 加法可以定义为对自然数偶对逐分量相加。随后我们需要证明它可以提升为商上的函数:只需说明 #[#strong[pn₁ ≈ pn₁']] 和 #[#strong[pn₂ ≈ pn₂']] 蕴含
 
 ```txt
-   ⟦(prod.fst pn₁ + prod.fst pn₂ , prod.snd pn₁ + prod.snd pn₂ )⟧
-= ⟦(prod.fst pn₁' + prod.fst pn₂', prod.snd pn₁' + prod.snd pn₂')⟧
-形式化地：
+[[prod.fst pn₁ + prod.fst pn₂ , prod.snd pn₁ + prod.snd pn₂ )]]
+= [[prod.fst pn₁' + prod.fst pn₂', prod.snd pn₁' + prod.snd pn₂')] 形式化地:
 ```
 
 ```txt
 def Int.add : Int → Int → Int :=
-  Quotient.lift₂
-    (fun (p₁, n₁) (p₂, n₂) ↦ ⟦(p₁ + p₂, n₁ + n₂)⟧)
-    (by
-       intro pn₁ pn₂ pn₁' pn₂' h₁ h₂
-       apply Quotient.sound
-       rw [Int.Setoid_Iff] at *
-       linarith)
+    Quotient.lift₂
+        (fun (p₁, n₁) (p₂, n₂) ↦ [(p₁ + p₂, n₁ + n₂)]))
+        (by
+            intro pn₁ pn₂ pn₁' pn₂' h₁ h₂
+            apply Quotient.sound
+            rw [Int.Setoid_Iff] at *
+            linarith)
 ```
 
 所得函数 #[#strong[Int.add]] 具有预期行为:
 
-```verilog
-theorem Int.add_Eq (p₁ n₁ p₂ n₂ : ℕ) :
-    Int.add ⟦(p₁, n₁)⟧ ⟦(p₂, n₂)⟧ =
-    ⟦(p₁ + p₂, n₁ + n₂)⟧ :=
-  by rfl
+```python
+theorem Int.add_Eq (p1 n1 p2 n2 : N) :
+    Int.add [[(p1, n1)] [[(p2, n2)]] =
+        [[(p1 + p2, n1 + n2)]] :=
+by rfl
 ```
 
 如果 Lean 一开始就允许我们把这个定理输入为 #[#strong[Int.add]] 的定义，那会非常方便，大概使用如下语法:
@@ -537,8 +550,8 @@ theorem Int.add_Eq (p₁ n₁ p₂ n₂ : ℕ) :
 
 ```txt
 -- fails
-def Int.fst : Int → ℕ
-  | ⟦(p, n)⟧ => p
+def Int.fst : Int → N
+  | [(p, n)] => p
 ```
 
 注意，#[#strong[Int.fst ⟦\(0, 0\)⟧ = 0]] 且 #[#strong[Int.fst ⟦\(1, 1\)⟧ = 1]]。然而，由于 #[#strong[⟦\(0, 0\)⟧ = ⟦\(1, 1\)⟧]]，我们得到 #[#strong[0 = 1]]，矛盾。
@@ -548,11 +561,11 @@ def Int.fst : Int → ℕ
 ```txt
 theorem Int.add_zero (i : Int) :
     Int.add Int.zero i = i :=
-  by
+by
     induction i using Quotient.inductionOn with
     | h pn =>
-      cases pn with
-      | mk p n => simp [Int.zero, Int.add]
+        cases pn with
+        | mk p n => simp [Int.zero, Int.add]
 ```
 
 我们调用 #[#strong[induction]] 策略，并以 #[#strong[Quotient.inductionOn]] 作为归纳原理，对 i 进行分类讨论，把 i 替换为 #[#strong[⟦pn⟧]]，其中 #[#strong[pn]] 是基类型 #[#strong[ℕ × ℕ]] 的任意值。然后我们对 #[#strong[pn]] 进行分类讨论，得到一个偶对 #[#strong[\(p, n\)]]。最后，我们使用 #[#strong[Int.zero]] 的定义和 #[#strong[Int.add]] 的特征等式化简目标。
@@ -565,34 +578,35 @@ Unordered Pair
 
 ```txt
 instance UPair.Setoid (α : Type) : Setoid (α × α) :=
-  { r :=
-      fun (a₁, b₁) (a₂, b₂) ↦ ({a₁, b₁} : Set α) = ({a₂,
+{ r :=
+    fun (a₁, b₁) (a₂, b₂) ↦ (({a₁, b₁} : Set α) = ({{a₂,
     b₂})
     iseqv :=
-      { refl := by simp
+    { refl := by simp
         symm := by aesop
         trans := by aesop } }
 ```
 
 ```txt
 theorem UPair.Setoid_Iff {α : Type} (a₁ b₁ a₂ b₂ : α) :
-    (a₁, b₁) ≈ (a₂, b₂) ↔ ({a₁, b₁} : Set α) = ({a₂, b₂
-   }) :=
+    (a₁, b₁) ≈ (a₂, b₂) ↔ ({a₁, b₁} : Set α) = ({a₂, b₂}) :=
 ```
 
 ```txt
-  by rfl
- def UPair (α : Type) : Type :=
-   Quotient (UPair.Setoid α)
-很容易证明我们的偶对确实是无序的：
+by rfl
+
+def UPair (α : Type) : Type :=
+  Quotient (UPair.Setoid α)
+
+很容易证明我们的偶对确实是无序的:
 ```
 
 = 12.5. 商类型 <3>
 
 ```txt
 theorem UPair.mk_symm {α : Type} (a b : α) :
-    (⟦(a, b)⟧ : UPair α) = ⟦(b, a)⟧ :=
-  by
+    ([(a, b)] : UPair α) = [[(b, a)] :=
+by
     apply Quotient.sound
     rw [UPair.Setoid_Iff]
     aesop
@@ -602,11 +616,11 @@ theorem UPair.mk_symm {α : Type} (a b : α) :
 
 ```txt
 def Set_of_UPair {α : Type} : UPair α → Set α :=
-  Quotient.lift (fun (a, b) ↦ {a, b})
+    Quotient.lift (fun (a, b) ↦ {a, b})
     (by
-       intro ab₁ ab₂ h
-       rw [UPair.Setoid_Iff] at *
-       exact h)
+        intro ab₁ ab₂ h
+        rw [UPair.Setoid_Iff] at *
+        exact h)
 ```
 
 = 12.5.3 通过正规化和子类型化给出的另一种定义 <section>
@@ -615,42 +629,42 @@ def Set_of_UPair {α : Type} : UPair α → Set α :=
 
 考虑上面构造的整数商类型 #[#strong[Int]]。我们观察到 #[#strong[\(7, 0\)]]、#[#strong[\(8, 1\)]]、#[#strong[\(9, 2\)]] 和 \(#[#strong[10, 3\)]] 都表示整数 7，但直观上 #[#strong[\(7, 0\)]] 似乎优于其他表示。若 p 或 n 为 0，我们Canonical就称偶对 #[#strong[\(p, n\)]] 是#[#strong[典范的]]:
 
-```scala
-inductive Int.IsCanonical : ℕ × ℕ → Prop where
-  | nonpos {n : ℕ} : Int.IsCanonical (0, n)
-  | nonneg {p : ℕ} : Int.IsCanonical (p, 0)
+```txt
+inductive Int.IsCanonical : N × N → Prop where
+  | nonpos {n : N} : Int.IsCanonical (0, n)
+  | nonneg {p : N} : Int.IsCanonical (p, 0)
 ```
 
 于是整数由自然数的典范偶对组成:
 
 ```txt
 def Int : Type :=
-  {pn : ℕ × ℕ // Int.IsCanonical pn}
+{pn : N × N // Int.IsCanonical pn}
 ```
 
 显然，每个整数都能以唯一一种方式表示。因此，+ 和 \* 等整数运算必须给出典范Normalization结果。幸运的是，#[#strong[正规化]]自然数偶对很容易:
 
 ```txt
-def Int.normalize : ℕ × ℕ → ℕ × ℕ
-  | (p, n) => if p ≥ n then (p - n, 0) else (0, n - p)
+def Int.normalize : N × N → N × N
+    | (p, n) => if p ≥ n then (p - n, 0) else (0, n - p)
 ```
 
 ```txt
-theorem Int.IsCanonical_normalize (pn : ℕ × ℕ) :
+theorem Int.IsCanonical_normalize (pn : N × N) :
     Int.IsCanonical (Int.normalize pn)
 ```
 
 对于无序偶对，没有显然的#[#strong[正规形式]]，除非总是把较小元素放在前面（或后面）。Linear Order这要求 α 上有一个#[#strong[线性序≤]]:
 
 ```txt
-def UPair.IsCanonical {α : Type} [LinearOrder α] :
+def UPair.IsCanonical {α : Type} [LinearOrder α ] :
     α × α → Prop
-  | (a, b) => a ≤ b
+    | (a, b) => a ≤ b
 ```
 
-```scala
+```go
 def UPair (α : Type) [LinearOrder α] : Type :=
-  {ab : α × α // UPair.IsCanonical ab}
+{ab : α * α // UPair.IsCanonical ab}
 ```
 
 回到 #[#strong[Int.IsCanonical]]，我们注意到 #[#strong[\(0, 0\)]] 的典范性有两个证明:可以使用 #[#strong[Int.IsCanonical.nonpos]]，也可以使用 #[#strong[Int.IsCanonical.nonneg]]。这不是问题，因为由证明无关性可知，这些证明必定相等。
@@ -670,17 +684,17 @@ noncomputable 为不可计算声明添加前缀
 #[#strong[Classical.choose]] 给定一个 ∃ 的证明后返回见证的函数
 
 ```txt
-Quotient     创建给定集族实例的商类型的函数
-Quotient.lift 将一元函数提升到商类型上的函数
-Quotient.lift₂ 将二元函数提升到商类型上的函数
-Setoid       带有其上的等价关系的类型的类型类
-Sort u       层级为 u 的宇宙
-Subtype.mk   用于构造子类型值的函数
+Quotient          创建给定集族实例的商类型的函数
+Quotient.lift      将一元函数提升到商类型上的函数
+Quotient.lift₂     将二元函数提升到商类型上的函数
+Setoid            带有其上的等价关系的类型的类型类
+Sort u           层级为 u 的宇宙
+Subtype.mk       用于构造子类型值的函数
 Subtype.property 从子类型值中提取性质的函数
 ```
 
 ```txt
-Subtype.val  从子类型值中提取基值的函数
+Subtype.val 从子类型值中提取基值的函数
 ```
 
 = 12.6. 新引入的 Lean 构造总结 <lean-1>

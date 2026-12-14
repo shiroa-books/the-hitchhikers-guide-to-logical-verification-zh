@@ -19,18 +19,21 @@ Theorem Proving in Lean 4
 
 作为第一个例子，考虑以下结构化证明:
 
-$( mono(t h e o r e m) quad mono(f s t "_" o f "_" t w o "_" p r o p s) quad : quad ) ( forall sans(a) quad sans(b) quad : quad sans(P r o p) , quad sans(a) quad -> quad sans(b) quad -> quad sans(a) quad : = )$
+```python
+theorem fst_of_twoHMs :
+    ∀a b : Prop, a → b → a :=
+```
 
 ```txt
 fix a b : Prop
 assume ha : a
 assume hb : b
 show a from
-  ha
-   Quantifier Quantifel Im lication Imptication
+ha
+Quantifier Implication
 ```
 
-每个由 ∀#[#strong[量词]]绑定的变量以及#[#strong[蕴涵]]的每个假设，都在证明中通过使用 #[#strong[fix]] 和 #[#strong[assume]]命令显式地引入。可以同时引入多个变量。我们经常会省略变量的类型，特别是当Proposition它们可以从名称中猜出时；然而，我们总是会写出完整的#[#strong[命题]]，并且每行放置一个，Structured Style以提高可读性⸺毕竟，这是#[#strong[结构化风格]]的主要潜在优势之一。结尾处的 #[#strong[show]] … #[#strong[from]] 命令为了可读性重复了要证明的命题，并在关键字 #[#strong[from]] 之后给出证明。此时Goal的#[#strong[目标]]是 #[#strong[a b : Prop, ha : a, hb : b ⊢ a]]。
+Quantifie Implication每个由 ∀#[#strong[量词]]绑定的变量以及#[#strong[蕴涵]]的每个假设，都在证明中通过使用 #[#strong[fix]] 和 #[#strong[assume]]命令显式地引入。可以同时引入多个变量。我们经常会省略变量的类型，特别是当Proposition它们可以从名称中猜出时；然而，我们总是会写出完整的#[#strong[命题]]，并且每行放置一个，Structured Style以提高可读性⸺毕竟，这是#[#strong[结构化风格]]的主要潜在优势之一。结尾处的 #[#strong[show]] … #[#strong[from]] 命令为了可读性重复了要证明的命题，并在关键字 #[#strong[from]] 之后给出证明。此时Goal的#[#strong[目标]]是 #[#strong[a b : Prop, ha : a, hb : b ⊢ a]]。
 
 非正式地，我们可以将证明写为如下形式:
 
@@ -40,22 +43,22 @@ show a from
 
 我们必须证明 a。这根据 #[#strong[ha]] 平凡地得出。
 
-rbitrary but Fixed一些作者会在「命题」之前插入诸如「#[#strong[任意但固定]]」之类的限定词，或者他们会写「令 a 和 b 是某些命题」。所有这些变体都是等价的。此外，我们也可以用「QED」来代替「口」以结束证明。
+rbitrary but Fixed一些作者会在「命题」之前插入诸如「#[#strong[任意但固定]]」之类的限定词，或者他们会写「令 a 和 b 是某些命题」。所有这些变体都是等价的。此外，我们也可以用「QED」来代替「□」以结束证明。
 
 上述 Lean 证明是非典型的，因为目标的目的出现在#[#strong[假设]]之中。通常，我们必须执行一些中间推理步骤，其形式基本上是「由某某得到某某」。在 Lean 中，每个中间步骤都采用 #[#strong[have]] 命令的形式，如下例所示:
 
 ```txt
- theorem prop_comp (a b c : Prop) (hab : a → b) (hbc : b
-     → c) :
-     a → c :=
-   assume ha : a
-   have hb : b :=
-     hab ha
-   have hc : c :=
-     hbc hb
-   show c from
-    hc
-非正式地：
+theorem prop_comp (a b c : Prop) (hab : a → b) (hbc : b → c) :
+    a → c :=
+assume ha : a
+have hb : b :=
+  hab ha
+have hc : c :=
+  hbc hb
+show c from
+  hc
+
+非正式地:
 ```
 
 ```txt
@@ -65,9 +68,9 @@ rbitrary but Fixed一些作者会在「命题」之前插入诸如「#[#strong[�
 = 4.1. 结构化证明 <1>
 
 ```txt
-由 ha 和 hab，我们得到 (hb) b。
-由 hb 和 hbc，我们得到 (hc) c。
-我们必须证明 c。这根据 hc 平凡地得出。
+由ha和hab，我们得到(hb)b。  
+由hb和hbc，我们得到(hc)c。  
+我们必须证明c。这根据hc平凡地得出。
 ```
 
 orward Proo注意这是一个#[#strong[正向证明]]:它从假设 a 开始，逐个定理地向目标定理 c 推进。Modus Ponens#[#strong[肯定前件]]（「从 a 和 #[#strong[a → b]] 推导出 b」）通过简单的并置来表达（例如 #[#strong[hab ha]]）。
@@ -79,25 +82,25 @@ orward Proo注意这是一个#[#strong[正向证明]]:它从假设 a 开始，�
 ```txt
 theorem prop_comp_inline (a b c : Prop) (hab : a → b)
     (hbc : b → c) :
-  a → c :=
-  assume ha : a
-  show c from
-    hbc (hab ha)
+    a → c :=
+    assume ha : a
+    show c from
+        hbc (hab ha)
 ```
 
 一个典型的结构化证明具有如下的 #[#strong[fix]]–#[#strong[assume]]–#[#strong[have]]–#[#strong[show]] 格式:
 
 ```txt
 theorem hr :
-    ∀(c₁ : σ₁) … (cₗ : σₗ), P₁ → ⋯ → Pₘ → R :=
-  fix (c₁ : σ₁) … (cₗ : σₗ)
-  assume h₁ : P₁
-
-  assume hₘ : Pₘ
-  have k₁ : Q₁ := …
-
-  have kₙ : Qₙ := …
-  show R from …
+    ∀(c₁ : σ₁) ... (c₁ : σ₁), P₁ → ⋯ → Pₘ → R :=
+    fix (c₁ : σ₁) ... (c₁ : σ₁)
+    assume h₁ : P₁
+        ⋮
+    assume hₘ : Pₘ
+    have k₁ : Q₁ := ...
+        ⋮
+    have kₙ : Qₙ := ...
+    show R from ...
 ```
 
 = 4.2 结构化构造 <section>
@@ -108,10 +111,10 @@ theorem hr :
 
 除了 #[#strong[sorry]] 之外，最简单的结构化证明是定理或假设的名称。如果我们有:
 
-```txt
+```python
 theorem two_add_two_Eq_four :
     2 + 2 = 4 :=
-  by …
+by ...
 ```
 
 那么在此之后，定理名称 #[#strong[two\_add\_two\_Eq\_four]] 即可被用作 #[#strong[2 + 2 = 4]] 的证明。例如:
@@ -119,15 +122,15 @@ theorem two_add_two_Eq_four :
 ```python
 theorem this_time_with_feeling :
     2 + 2 = 4 :=
-  two_add_two_Eq_four
+two_add_two_Eq_four
 ```
 
 Instantiate Discharge我们可以将参数传递给定理，以#[#strong[实例化 ∀]] 量词并#[#strong[解除]]假设。假设定理 #[#strong[add\_comm]] Instance #[#strong[\(m n : ℕ\) : add m n = add n m]] 可用，并且我们想要证明它的#[#strong[实例 add 0 n = add n 0]]。这可以通过使用定理名称和两个参数来巧妙地完成:
 
 ```txt
-theorem add_comm_zero_left (n : ℕ) :
+theorem add_comm_zero_left (n : N) :
     add 0 n = add n 0 :=
-  add_comm 0 n
+    add_comm 0 n
 ```
 
 这等价于策略证明 #[#strong[by exact add\_comm 0 n]]，但更为简洁。#[#strong[exact]] 策略可以被看作是 #[#strong[by]] 的逆操作。为何要进入策略模式又立刻离开它呢？
@@ -168,7 +171,7 @@ assume name : proposition
 
 = let <let>
 
-#[#strong[let]] 名称\[:类型\]#[#strong[:=]] 项
+#[#strong[let]] 名称\[:类型\]:= 项
 
 #[#strong[let]] 命令引入一个新的#[#strong[局部定义]]。它可以用于为证明后续部分多次出现的复杂Computable Data对象命名。它与 #[#strong[have]] 类似，但它是为#[#strong[可计算数据]]而不是证明设计的。展开或引入一ζ-conversion个 #[#strong[let]] 对应于#[#strong[ζ-变换]]（第 3.2 节）。
 
@@ -188,15 +191,15 @@ Logical Connectives Quantifier
 
 以正向方式对#[#strong[逻辑联结词]]和#[#strong[量词]]进行推理，使用的是与策略模式（第 3.3 节）相Introduction and Elimination Rules Conjunction同的#[#strong[引入和消去规则]]。通过几个例子可以初步体会其风格。让我们从#[#strong[合取]]开始:
 
-```txt
+```python
 theorem And_swap (a b : Prop) :
     a ∧ b → b ∧ a :=
-  assume hab : a ∧ b
-  have ha : a :=
+assume hab : a ∧ b
+have ha : a :=
     And.left hab
-  have hb : b :=
+have hb : b :=
     And.right hab
-  show b ∧ a from
+show b ∧ a from
     And.intro hb ha
 ```
 
@@ -205,7 +208,7 @@ theorem And_swap (a b : Prop) :
 ```txt
 theorem And_swap_tactical (a b : Prop) :
     a ∧ b → b ∧ a :=
-  by
+by
     intro hab
     apply And.intro
     apply And.right
@@ -218,32 +221,31 @@ theorem And_swap_tactical (a b : Prop) :
 
 接下来的例子涉及到#[#strong[单点规则]]。在绑定变量实际上只能取一个值时，这些定理可以用来消去量词。例如，命题 #[#strong[∀n, n = 666 → beast ≥ n]] 可以简化为 #[#strong[beast ≥ 666]]。下面的定理证明了这种简化的合理性:
 
-```verilog
-theorem Forall.one_point {α : Type} (t : α) (P : α →
-   Prop) :
+```txt
+theorem Forall.one_point {α : Type} (t : α) (P : α → Prop) :
     (∀x, x = t → P x) ↔ P t :=
 ```
 
 ```txt
 Iff.intro
   (assume hall : ∀x, x = t → P x
-   show P t from
-     by
-       apply hall t
-       rfl)
+    show P t from
+      by
+        apply hall t
+        rfl)
   (assume hp : P t
-   fix x : α
-   assume heq : x = t
-   show P x from
-     by
-       rw [heq]
-       exact hp)
+    fix x : α
+    assume heq : x = t
+    show P x from
+      by
+        rw [heq]
+        exact hp)
 ```
 
 证明过程看起来可能有些令人生畏，但其实并不难。关键在于一步步来。起初，Equivalence我们观察到目标是一个#[#strong[等价式]]，于是我们写下:
 
 ```txt
-Iff.intro (_) (_)
+Iff.intro (_)(_)
 ```
 
 其中 #[#strong[Iff.intro]] 是 ↔ 的引入规则（第 3.3 节）。Placeholders
@@ -257,8 +259,8 @@ goa将鼠标悬停在第一个占位符上，会显示对应的#[#strong[子目�
 ```txt
 Iff.intro
   (assume hall : ∀x, x = t → P x
-   show P t from
-    _)
+    show P t from
+      _)
   (_)
 ```
 
@@ -267,41 +269,41 @@ Iff.intro
 ```txt
 Iff.intro
   (assume hall : ∀x, x = t → P x
-   show P t from
-     by
-       apply hall t
-       rfl))
+    show P t from
+      by
+        apply hall t
+        rfl))
   (_)
 ```
 
 第二个占位符代表 #[#strong[⊢ P t → ∀x, x = t → P x]]。为了消除它，我们根据第一个蕴涵的假设编写 #[#strong[assume]]，为 ∀ 编写 #[#strong[fix]]，为第二个蕴涵的假设编写 #[#strong[assume]]，并为结论编写 #[#strong[show]]:
 
-```txt
+```clojure
 (assume hp : P t
- fix x : α
- assume heq : x = t
- show P x from
+  fix x : α
+  assume heq : x = t
+  show P x from
    _)
 ```
 
 #[#strong[show]] 的证明是策略式的:我们将 #[#strong[⊢ P x]] 中的 x 重写为 t，得到 #[#strong[⊢ P t]]，这与假设 #[#strong[hp]] 相符:
 
-```txt
+```clojure
 (assume hp : P t
- fix x : α
- assume heq : x = t
- show P x from
-   by
-     rw [heq]
-     exact hp)
+  fix x : α
+  assume heq : x = t
+  show P x from
+    by
+      rw [heq]
+      exact hp)
 ```
 
 让我们检查一下单点规则在我们的引导示例上是否真的有效:
 
 ```txt
-theorem beast_666 (beast : ℕ) :
+theorem beast_666 (beast : N) :
     (∀n, n = 666 → beast ≥ n) ↔ beast ≥ 666 :=
-  Forall.one_point _ _
+Forall.one_point _ _
 ```
 
 它确实有效。除了 #[#strong[Forall.one\_point \_ \_]]，我们也可以写成 #[#strong[Forall.one\_point 666 \(fun m ↦ beast ≥ m\)]]。
@@ -309,35 +311,34 @@ theorem beast_666 (beast : ℕ) :
 最后，∃ 的单点规则演示了如何在结构化证明中使用 ∃ 的引入和消去规则:
 
 ```txt
-theorem Exists.one_point {α : Type} (t : α) (P : α →
-   Prop) :
+theorem Exists.one_point {α : Type} (t : α) (P : α → Prop) :
     (∃x : α, x = t ∧ P x) ↔ P t :=
-  Iff.intro
+    Iff.intro
 ```
 
 = 4.3. 关于联结词和量词的正向推理 <1>
 
 ```txt
 (assume hex : ∃x, x = t ∧ P x
- show P t from
-   Exists.elim hex
-     (fix x : α
-      assume hand : x = t ∧ P x
-      have hxt : x = t :=
-        And.left hand
-      have hpx : P x :=
-        And.right hand
-      show P t from
-        by
-          rw [←hxt]
-          exact hpx))
+show P t from
+    Exists.elim hex
+        (fix x : α
+            assume hand : x = t ∧ P x
+            have hxt : x = t :=
+                And.left hand
+            have hpx : P x :=
+                And.right hand
+            show P t from
+                by
+                    rw [←hxt]
+                    exact hpx))
 (assume hp : P t
- show ∃x : α, x = t ∧ P x from
-   Exists.intro t
-     (have tt : t = t :=
-        by rfl
-      show t = t ∧ P t from
-        And.intro tt hp))
+show ∃x : α, x = t ∧ P x from
+Exists.intro t
+(have tt : t = t :=
+            by rfl
+            show t = t ∧ P t from
+                And.intro tt hp))
 ```
 
 虽然证明看起来可能有些复杂，但它的开发过程基本上是不假思索的，使用了与 ∀ 单点规则证明相同的步骤。
@@ -345,7 +346,7 @@ theorem Exists.one_point {α : Type} (t : α) (P : α →
 首先，我们使用 ↔ 的引入规则:
 
 ```txt
-Iff.intro (_) (_)
+Iff.intro (_)(_)
 ```
 
 对于第一个占位符，我们需要在假设 #[#strong[∃x : α, x = t ∧ P x]] 下提供 #[#strong[P t]] 的证明。因此，我们将证明骨架展开为:
@@ -353,8 +354,8 @@ Iff.intro (_) (_)
 ```txt
 Iff.intro
   (assume hex : ∃x : α, x = t ∧ P x
-   show P t from
-    _)
+    show P t from
+      _)
   (_)
 ```
 
@@ -365,9 +366,9 @@ Iff.intro
   (assume hex : ∃x : α, x = t ∧ P x
 ```
 
-```txt
-  show P t from
-   Exists.elim hex (_))
+```lisp
+show P t from
+    Exists.elim hex (_))
 (_)
 ```
 
@@ -376,12 +377,12 @@ Iff.intro
 ```txt
 Iff.intro
   (assume hex : ∃x : α, x = t ∧ P x
-   show P t from
-     Exists.elim hex
-       (fix x : α
-        assume hand : x = t ∧ P x
-        show P t from
-         _))
+    show P t from
+      Exists.elim hex
+        (fix x : α
+          assume hand : x = t ∧ P x
+          show P t from
+            _))
   (_)
 ```
 
@@ -390,77 +391,79 @@ Iff.intro
 接下来，我们使用 #[#strong[have]] 命令和 ∧ 的消去规则（#[#strong[And.left]] 和#[#strong[And.right]]）提Conjuncts取 #[#strong[x = t ∧ P x]] 的两个#[#strong[合取项]]:
 
 ```txt
-   Iff.intro
-     (assume hex : ∃x : α, x = t ∧ P x
-      show P t from
-        Exists.elim hex
-          (fix x : α
-           assume hand : x = t ∧ P x
-           have hxt : x = t :=
-             And.left hand
-           have hpx : P x :=
-             And.right hand
-           show P t from
-            _))
-    (_)
-现 可 P t t x 应用假设 P x： 在我们 以尝试证明 。我们将  重写为 ，并
+Iff.intro
+(assume hex : ∃x : α, x = t ∧ P x
+show P t from
+Exists.elim hex
+(fix x : α
+assume hand : x = t ∧ P x
+have hxt : x = t :=
+And.left hand
+have hpx : P x :=
+And.right hand
+show P t from
+_))
+(_)
+在我们可以尝试证明 P t。我们将 t 重写为 x，并
 ```
+
+现在我们可以尝试证明 #[#strong[P t]]。我们将 t 重写为 x，并应用假设 #[#strong[P x]]:
 
 ```txt
 Iff.intro
   (assume hex : ∃x : α, x = t ∧ P x
-   show P t from
-     Exists.elim hex
+    show P t from
+      Exists.elim hex
 ```
 
 = 4.3. 关于联结词和量词的正向推理 <2>
 
-```clojure
+```lisp
 (fix x : α
- assume hand : x = t ∧ P x
- have hxt : x = t :=
-   And.left hand
- have hpx : P x :=
-   And.right hand
- show P t from
-   by
-     rw [←hxt]
-     exact hpx))
+assume hand : x = t ∧ P x
+have hxt : x = t :=
+    And.left hand
+have hpx : P x :=
+    And.right hand
+show P t from
+    by
+        rw [←hxt]
+        exact hpx))
 ```
 
 对于剩余的占位符，我们首先根据子目标 #[#strong[⊢ P t → ∃x : α, x = t ∧ P x]] 提供一个证明骨架:
 
-```txt
+```lisp
 (assume hp : P t
- show ∃x : α, x = t ∧ P x from
-  _)
+  show ∃x : α, x = t ∧ P x from
+   _)
 ```
 
 然后我们使用 ∃ 的引入规则提供见证 t:
 
 ```txt
 (assume hp : P t
- show ∃x : α, x = t ∧ P x from
-   Exists.intro t (_))
+  show ∃x : α, x = t ∧ P x from
+    Exists.intro (_))
 ```
 
 接下来是更多的样板代码:
 
-```clojure
+```txt
 (assume hp : P t
- show ∃x : α, x = t ∧ P x from
-   Exists.intro t
-     (show t = t ∧ P t from
-       _))
+  show ∃x : α, x = t ∧ P x from
+    Exists.intro t
+      (show t = t ∧ P t from
+        _))
 ```
 
 最后的合取项 #[#strong[t = t ∧ P t]] 很容易证明:其左侧通过#[#strong[自反性]]得出，而右侧仅仅是假设 #[#strong[hp]]。最后，我们得到:
 
-```txt
+```python
 (assume hp : P t
- show ∃x : α, x = t ∧ P x from
-   Exists.intro t
-     (have tt : t = t :=
+  show ∃x : α, x = t ∧ P x from
+    Exists.intro t
+      (have tt : t = t :=
         by rfl
       show t = t ∧ P t from
         And.intro tt hp))
@@ -476,53 +479,48 @@ Iff.intro
 
 ```txt
 calc
-  0 运算符 1  1 :=
-   证明1
-   运算符 2 项 2 :=
-   2
-
-  _ 运算符 n 项 n :=
-   证明n
+    项0 运算符1 项1 :=
+        证明1
+    _运算符2 项2 :=
+        证明2
+            :
+    _运算符n 项n :=
+        证明n
 ```
 
-下划线（\_）是语法的一部分。每个证明 i 证明了陈述 项 #[#strong[i-1]] 运算符 $bold(i)$ 项 i。Compatible运算符 $upright(~ i ~)$ 不必完全相同，但它们必须彼此#[#strong[兼容]]。例如，=、\< 和 ≤ 是兼容的，而 \> 和\< 则不兼容。
+下划线（\_）是语法的一部分。每个证明 i 证明了陈述 项 #[#strong[i-1]] 运算符 i 项 i。Compatible运算符 i 不必完全相同，但它们必须彼此#[#strong[兼容]]。例如，=、\< 和 ≤ 是兼容的，而 \> 和\< 则不兼容。
 
 下面是一个简单的例子:
 
-```txt
-theorem two_mul_example (m n : ℕ) :
+```python
+theorem two_mul_example (m n : N) :
     2 * m + n = m + n + m :=
-  calc
+    calc
     2 * m + n = m + m + n :=
-      by rw [Nat.two_mul]
-     = m + n + m :=
-      by ac_rfl
+        by rw [Nat.two_mul]
+    _ = m + n + m :=
+        by ac_rfl
 ```
 
 数学家们（假设他们愿意为这样一个平凡的结论提供证明）可能会将上述证明大致写成如下形式:
 
-$2 times m + n = ( m + n ) + n$
+$2 * m + n = (m + m) + n$ $= m + n + m$
 
-```txt
-     （因为 2 * m = m + m）
-      Associativity Commutativity
-（通过 + 的结合律和交换律）
-                 □
-```
+\(因为 $2 * m = m + m$ \) Associativity Commutativity \(通过 + 的结合律和交换律\) ☐
 
 = 4.5. 使用策略进行正向推理 <section>
 
 在 Lean 证明中，下划线代表项 #[#strong[\(m + m\) + n]]，如果我们不使用 #[#strong[calc]] 来编写证明，我们就不得不重复写出该项:
 
 ```txt
-theorem two_mul_example_have (m n : ℕ) :
+theorem two_mul_example_have (m n : N) :
     2 * m + n = m + n + m :=
-  have hmul : 2 * m + n = m + m + n :=
+have hmul : 2 * m + n = m + m + n :=
     by rw [Nat.two_mul]
-  have hcomm : m + m + n = m + n + m :=
+have hcomm : m + m + n = m + n + m :=
     by ac_rfl
-  show _ from
-    Eq.trans hmul hcomm
+show _ from
+Eq.trans hmul hcomm
 ```
 
 请注意，使用 #[#strong[have]] 还需要我们显式地调用 #[#strong[Eq.trans]]，并为这两个中间步骤命名。
@@ -533,25 +531,25 @@ theorem two_mul_example_have (m n : ℕ) :
 
 下面的例子在一个我们已经见过好几次的定理上演示了 #[#strong[have]] 和 #[#strong[let]] 策略:
 
-```ocaml
+```txt
 theorem prop_comp_tactical (a b c : Prop) (hab : a → b)
     (hbc : b → c) :
     a → c :=
-  by
+by
     intro ha
     have hb : b :=
-      hab ha
+        hab ha
     let c' := c
     have hc : c' :=
-      hbc hb
+        hbc hb
     exact hc
 ```
 
 = have <have-1>
 
 ```txt
-have 名称 : 命题 :=
- 证明
+have 名称：命题：=
+    证明
 ```
 
 #[#strong[have]] 策略允许我们在策略模式下陈述并证明一个中间定理。之后，该定理在Goal State#[#strong[目标状态]]中可用作一个假设。
@@ -559,22 +557,22 @@ have 名称 : 命题 :=
 #[#strong[let]]
 
 ```txt
-let 名称[：类型]:= 项
+let 名称[:类型]:=项
 ```
 
 #[#strong[let]] 策略允许我们在策略模式下引入一个局部定义。之后，所定义的符号及其定义在目标状态中可用。
 
 #[#strong[calc]]
 
-```lisp
+```txt
 calc
-  0 运算符 1  1 :=
-   1
-   运算符 2 项 2 :=
-   2
-
-  运算符 n 项 n :=
-   n
+    项_0 运算符_1 项_1 :=
+        证明_1
+    _ 运算符_2 项_2 :=
+        证明_2
+        :
+    _ 运算符_n 项_n :=
+        证明_n
 ```
 
 #[#strong[calc]] 策略允许我们在策略模式下进入计算式证明（第 4.4 节）。该策略与同名的结构化证明命令具有相同的语法。我们可以将作为策略的 #[#strong[calc]] …看作是作为上述结构化证明命令的 #[#strong[apply \(exact calc]] …\) 的别名。
@@ -585,51 +583,84 @@ Dependent Type Dependent Type Theory
 
 #[#strong[依值类型]] 是#[#strong[依值类型论]]这一系列逻辑系统的定义性特征。虽然你可能不熟悉这个术语，但你很可能以某种形式熟悉这个概念。
 
-考虑一个函数 #[#strong[pick]]，它接受一个#[#strong[自然数n]]（即来自 $NN = \{ 0, 1, 2, dots.h \}$ 的一个值），并返回一个介于 0 和 n 之间的自然数。直观上，#[#strong[pick n]] 的类型应该是#[#strong[{0,]] $1 , dots.h , n \}$ （即由所有满足 #[#strong[i ≤ n]] 的自然数组成的类型）。在 Lean 中，这个类型写为 #[#strong[{i : ℕ]] $sqrt(1) i <= n j .$ 。这就是 #[#strong[pick n]] 的类型。具有数学背景的读者可能会倾向于将Index Indexed Family of Terms #[#strong[pick]] 看作一个由 ℕ #[#strong[索引]] 的 #[#strong[索引项族]]:
+考虑一个函数 #[#strong[pick]]，它接受一个#[#strong[自然数n]]（即来自 $N = \{ 0, 1, 2, dots.h \}$ 的一个值），并返回一个介于 0 和 n 之间的自然数。直观上，#[#strong[pick n]] 的类型应该是#[#strong[{0,]] 1, ...#[#strong[, n}]] （即由所有满足 i ≤ n 的自然数组成的类型）。在 Lean 中，这个类型写为 #[#strong[{i : ℕ \/\/ i ≤ n}]], 。这就是 #[#strong[pick n]] 的类型。具有数学背景的读者可能会倾向于将Index Indexed Family of Terms #[#strong[pick]] 看作一个由 ℕ #[#strong[索引]] 的 #[#strong[索引项族]]:
 
 
-$ ( upright(p i c k) sans(n) : \{ upright(i) : sans(N) "//" upright(i) <= sans(n) \} ) _ ( sans(n) : sans(N) ) $
+$ ("pick" n: \{ i: NN "//" i <= n \} ) _ (n: NN) $
 
 
-其中每个项的类型都依赖于索引 ⸺ 例如，#[#strong[pick 5 : {i : ℕ \/\/ i ≤ 5}]]。但是 #[#strong[pick]]本身的类型是什么呢？我们希望表达 #[#strong[pick]] 是一个函数，它接受一个参数 $n : NN$ ，并返回一个类型为 $\{ i : NN "//" i <= n \}$ 的值。为了体现这一点，我们可以写作:
+其中每个项的类型都依赖于索引 ⸺ 例如，#[#strong[pick 5 : {i : ℕ \/\/ i ≤ 5}]]。但是 #[#strong[pick]]本身的类型是什么呢？我们希望表达 #[#strong[pick]] 是一个函数，它接受一个参数 n : N ，并返回一个类型为 $\{ i : N "//" i <= n \}$ 的值。为了体现这一点，我们可以写作:
 
 
-$ mono(p i c k : ( n : N ) -> ( i : N "//" i <= n ) ) $
+$ "pick": (n: NN) -> \{ i: NN "//" i <= n \} $
 
 
-这是一个依值类型:结果的类型依赖于参数 n 的值。（变量名 n 本身是无关紧要的；我们也可以写成 m 或 $x _ ( 0 )$
+这是一个依值类型:结果的类型依赖于参数 n 的值。（变量名 n 本身是无关紧要的；我们也可以写成 m 或 $x_(o)$
 
 = 4.6. 依值类型 <1>
 
-除非另有说明，否则「依值类型」指的是依赖于一个（非类型）项的类型，如上所示，其中 #[#strong[n : ℕ]] 是项，而 $\{ i : NN "//" i <= n \}$ 是依赖于它的类型。但是:
+除非另有说明，否则「依值类型」指的是依赖于一个（非类型）项的类型，如上所示，其中 #[#strong[n : ℕ]] 是项，而 $\{ i : N "//" i <= n \}$ 是依赖于它的类型。但是:
 
-类型也可以依赖于另一个类型⸺例如，类型构造子 #[#strong[List]]，其#[#strong[η-展开]]的变体Domain and Codomain Polymorphic Type $( f u n ) ( frak( a ) ) : ( T y p e ) |-> ( L i s t ) ( frak( a ) )$ ，或者具有相同#[#strong[定义域和陪域]]的函数的#[#strong[多态类型 fun]] $( frak( a ) ) : ( sans(T y p e) ) |-> ( frak( a ) ) -> ( frak( a ) ) _ ( circle.tiny )$
+类型也可以依赖于另一个类型⸺例如，类型构造子 #[#strong[List]]，其#[#strong[η-展开]]的变体Domain and Codomain Polymorphic Type #[#strong[fun α : Type ↦ List α]] ，或者具有相同#[#strong[定义域和陪域]]的函数的#[#strong[多态类型 fun]] $alpha : T y p e |-> alpha -> alpha _(0)$
 
-项可以依赖于类型⸺例如，多态恒等函数f $( F u n ) ( frak( a ) ) : ( T y p e ) |-> ( f u n ) ( x ) : ( frak( a ) ) |-> ( x ) _ ( circle.tiny )$
+项可以依赖于类型⸺例如，多态恒等函数f fun α : Type ↦ fun x : α ↦ x。
 
-当然，项也可以依赖于项⸺例如， $( f u n n ) : ( N ) |-> n + 2 _ ( 0 )$综上所述，#[#strong[fun x ↦ t]] 共有四种情况:
+当然，项也可以依赖于项⸺例如， fun n : N ↦ n + 2。综上所述，#[#strong[fun x ↦ t]] 共有四种情况:
 
-#table(
-  columns: 3,
-  [函数体\(t\)], [参数\(x\)], [描述], [项], [依赖于 项], [简单类型入-送式], [类型], [依赖于 项], [狭义的依值类型], [项], [依赖于 类型], [PolyghicTermrm], [类型], [依赖于 类型], [Poly多类型构造子ctor]
-)
+函数体 \(t\)
 
-$sans(A - C u b e) quad sans(A x e s)$最后三行对应于 Henk Barendregt 的 #[#strong[λ-立方]]的三条轴。1
+参数 \(x\)
+
+描述
+
+项
+
+依赖于
+
+项
+
+SimpleTypeλ-expression简单类型λ-表达式
+
+类型
+
+依赖于
+
+项
+
+狭义的依值类型
+
+项
+
+依赖于
+
+类型
+
+PolymorphicTerm多态项
+
+类型
+
+依赖于
+
+类型
+
+Polymorphic Type Constructor多态类型构造子
+
+λ-cube Axes最后三行对应于 Henk Barendregt 的 #[#strong[λ-立方]]的三条轴。1
 
 第 1.3 节中介绍的 App 和 Fun 规则必须经过#[#strong[泛化]]，才能适用于依值类型:
 
 
-$ frac(sans(C) tack.r sans(t) : ( sans(x) : sans(o) ) -> sans(tau) [ sans(x) ] wide sans(C) tack.r sans(u) : sans(o), sans(C) tack.r sans(t) sans(u) : sans(tau) [ sans(u) ]) sans(A p p) ^ ( ' ) ( sans(C) , sans(x) : sans(o) tack.r sans(t) : sans(tau) [ sans(x) ] ) sans(F u n) ^ ( ' ) $
+$ frac(C tack.r t : (x : sigma ) -> tau [ x ] quad C tack.r u : sigma, C tack.r t u : tau [ u ]) _ ("APP'") \ frac(C "," x : sigma tack.r t : tau [ x ], C tack.r ("fun" x : sigma |-> t) : (x : sigma ) -> tau [ x ]) _ ("FUN'") $
 
 
-记号 $tau [ x ]$ 代表一个可能包含 x 的类型，而 #[#strong[τ\[u\]]] 代表将其中所有出现的 x 替换为 u 后得到的相同类型。
+记号 #[#strong[τ\[x\]]] 代表一个可能包含 x 的类型，而 #[#strong[τ\[u\]]] 代表将其中所有出现的 x 替换为 u 后得到的相同类型。
 
-当 x 不出现在 #[#strong[τ\[x\]]] 中时，就出现了简单类型的情况。此时，我们可以简单地将 $( sans(x) : sans(o) ) ->$ 写为 $sigma -> _ ( circle.tiny )$ 我们所熟悉的记号 $sigma -> tau$ 等价于 $( "_" : circle.tiny ) -> tau _ ( circle.tiny )$ 很容易验证，当 x 不出现在 $tau [ x ]$ 中时， $sans(A P P ^ ( ' ))$ 和 $sans(F U N ^ ( ' ))$ 与 App 和 Fun 是重合的。
+当 x 不出现在 #[#strong[τ\[x\]]] 中时，就出现了简单类型的情况。此时，我们可以简单地将 $(x: sigma ) ->$ 写为 $sigma -> _( circle.tiny )$ 我们所熟悉的记号 $sigma -> tau$ 等价于 $( "_" : sigma ) -> tau _( circle.tiny )$ 很容易验证，当 x 不出现在 #[#strong[τ\[x\]]] 中时， APP' 和 FUN' 与 App 和 Fun 是重合的。
 
-下面的例子演示了 $sans(A P P ^ ( ' ))$
+下面的例子演示了 APP'
 
 
-$ frac(tack.r sans(p i c k) : ( sans(n) : sans(N) ) -> ( mono(i) : sans(N) m a t h b i n ( "//" ) mono(i) <= sans(n) ) quad tack.r sans(5) : sans(N), tack.r sans(p i c k) sans(5) : ( mono(i) : sans(N) m a t h b i n ( "//" ) mono(i) <= sans(5) ) ) sans(A p p) ^ ( ' ) $
+$ frac(tack.r "pick" : (n : NN) -> ( i : NN "//" i <= n ) quad tack.r 5 : NN, tack.r "pick" 5 : ( i : NN "//" i <= 5 ) ) _ ("APP'") $
 
 
 1#link("https://en.wikipedia.org/wiki/Lambda_cube")[https:\/\/en.wikipedia.org\/wiki\/Lambda\_cube]
@@ -637,23 +668,23 @@ $ frac(tack.r sans(p i c k) : ( sans(n) : sans(N) ) -> ( mono(i) : sans(N) m a t
 下一个例子演示了FuN':
 
 
-$ frac(frac(alpha c o l o n sans(T y p e) sans("," x) : sans(alpha) tack.r sans(x) : sans(alpha), sans(alpha) c o l o n sans(T y p e) tack.r ( sans(f u n) sans(x) : sans(alpha) |-> sans(x) ) : sans(alpha) -> sans(alpha)), tack.r ( sans(f u n) sans(alpha) c o l o n sans(T y p e) |-> sans(f u n) sans(x) : sans(alpha) |-> sans(x) ) : ( sans(alpha) : sans(T y p e) ) -> sans(alpha) -> sans(alpha)) sans(F u n) ^ ( ' ) $
+$ frac(alpha : "Type" "," x : alpha tack.r x : alpha, alpha : "Type" tack.r ("fun" x : alpha |-> x) : alpha -> alpha) "FUN or FUN ^ (prime)" \ h l i n e tack.r ("fun" alpha : "Type" |-> "fun" x: alpha |-> x): ( alpha : "Type") -> alpha -> alpha "FUN ^ (prime)" $
 
 
 这一图景并不完整，因为我们只检查了项⸺即冒号（:）左侧的实体⸺是否类型正确。冒号右侧的实体⸺ 即类型⸺ 也应该使用相同的类型系统进行检查。例如，#[#strong[Nat.succ]] 的类型是 #[#strong[ℕ → ℕ]]，其类型是 #[#strong[Type]]。类型的类型（例如 #[#strong[Type]] 和Universe #[#strong[Prop]]）被称为#[#strong[宇宙]]。我们将在第 12 章中更深入地研究它们。
 
 Universal QuantificationDependent Type
 
-值得注意的是，#[#strong[全称量化]]仅仅是#[#strong[依值类型]]的一个别名:#[#strong[∀x : σ, τ]] 是 $( sans(x) : sans(o) ) ->$ τ 的缩写。这一点在下文中会变得更加清晰。
+值得注意的是，#[#strong[全称量化]]仅仅是#[#strong[依值类型]]的一个别名:#[#strong[∀x : σ, τ]] 是 $(x: sigma ) ->$ τ 的缩写。这一点在下文中会变得更加清晰。
 
 = 4.7 PAT 原理 <pat>
 
-你可能已经注意到，同样的符号 → 既用于#[#strong[蕴含]]（例如 #[#strong[False → True]]），也作为Type Constructor Context函数的#[#strong[类型构造子]]（例如 #[#strong[ℤ → ℕ]]）。如果没有#[#strong[语境]]，我们无法分辨 #[#strong[a → b]] 是指一个定义域为 a 且陪域为 b 的函数类型，还是命题「a 蕴含 $( sans(b) ) _ ( p e r p ) ,$
+你可能已经注意到，同样的符号 → 既用于#[#strong[蕴含]]（例如 #[#strong[False → True]]），也作为Type Constructor Context函数的#[#strong[类型构造子]]（例如 #[#strong[ℤ → ℕ]]）。如果没有#[#strong[语境]]，我们无法分辨 #[#strong[a → b]] 是指一个定义域为 a 且陪域为 b 的函数类型，还是命题「a 蕴含 b」。
 
 事实证明，这两个概念不仅在形式上「看起来」相同，它们「确实」是同一个东PAT Principle西。这被称为 #[#strong[PAT 原理]]，其中 PAT 是一个双重助记词:
 
 
-$ upright(P A T) = frac(upright(P r o p o s i t i o n s) quad upright(a s) quad upright(T y p e s), upright(P A T)) = frac(upright(P r o s f s) quad upright(a s) quad, upright(P A T)) $
+$ "Propositions as Types" & "Proofs as Terms" \ "PAT" = "命题即类型" & "PAT" = "证明即项" $
 
 
 此外，由于类型也是项，这也意味着命题也是项。然而，PAT 并不是一个四重助Proofs as Types记词（ PAT = , 证明即类型）。另请注意，并非所有类型都是命题，也并非所有项都是证明。
@@ -661,7 +692,7 @@ $ upright(P A T) = frac(upright(P r o p o s i t i o n s) quad upright(a s) quad 
 通过使用项和类型来表示证明和命题，依值类型论实现了概念上的极大精简。问题
 
 
-$ $sans(T H)$ "是" P "的证明吗" ? j $
+$ "「H是P的证明吗？」" $
 
 
 变得等同于
@@ -674,12 +705,17 @@ $ $sans(T H)$ "是" P "的证明吗" ? j $
 
 从「命题即类型」开始，对于类型，我们有:
 
-```txt
-theorem case_4 :              theorem case_5 :
-    P → Q :=                      ∀x : σ, Q[x] :=
-  assume h : P                  fix x : σ
-  show Q from                   show Q[x] from
-    H[h]                          H[x]
+```python
+theorem case_4 :
+    P → Q :=
+assume h : P
+show Q from
+    H[h]
+theorem case_5 :
+    ∀x : σ, Q[x] :=
+    fix x : σ
+    show Q[x] from
+    H[x]
 ```
 
 = 4.7. PAT 原理 <pat-1>
@@ -745,15 +781,14 @@ theorem case_4 :              theorem case_5 :
 
 ```txt
 def reverse {α : Type} : List α → List α
-  | []     => []
+  | []       => []
   | x :: xs => reverse xs ++ [x]
 ```
 
 事实上，#[#strong[reverse]] 在 Lean 的标准库中以 #[#strong[List.reverse]] 的形式存在，其定义更高效，但对于推理来说不那么方便。一个值得证明的有用性质是 #[#strong[reverse]] 是它自身的逆:对于所有列表 #[#strong[xs]]，均有 #[#strong[reverse \(reverse xs\) = xs]]。然而，如果我Induction Step们尝试通过归纳法证明它，很快就会遇到障碍。其#[#strong[归纳步骤]]为:
 
-```txt
-     : ∀xs, reverse (reverse xs) = xs ⊢ reverse (reverse xs ++ [x]) = x ::
-ihxs
+```javascript
+: ∀xs, reverse (reverse xs) = xs ⊢ reverse (reverse xs ++ [x]) = x :: xs ih
 ```
 
 请注意，在这个双重 #[#strong[reverse]] 的「夹层」中出现了令人不悦的 #[#strong[++ \[x\]]]。我们需要一种方法将外层的 #[#strong[reverse]]「分配」到 #[#strong[++]] 上，以获得一个能与归纳假设左侧匹配的项。诀窍是证明并使用以下定理:
@@ -761,9 +796,9 @@ ihxs
 ```txt
 theorem reverse_append {α : Type} :
     ∀xs ys : List α,
-      reverse (xs ++ ys) = reverse ys ++ reverse xs
-  | [],     ys => by simp [reverse]
-  | x :: xs, ys => by simp [reverse, reverse_append xs]
+        reverse (xs ++ ys) = reverse ys ++ reverse xs
+| [],          ys => by simp [reverse]
+| x :: xs, ys => by simp [reverse, reverse_append xs]
 ```
 
 该定理的证明与其说是证明，倒不如说更像是一个递归函数的定义。左侧的模Constructor式 #[#strong[\[\]]] 和 #[#strong[x :: xs]] 对应于 ∀ 量化变量 #[#strong[xs]] 的两个#[#strong[构造子]]。在每个 #[#strong[=\>]] 符号的右侧是对应情况的证明。我们可以进行模式匹配的变量是那些出现在 ∀ 量词中的变量，按出现顺序排列（此处为 #[#strong[xs]] 和 #[#strong[ys]]）。在归纳步的证明内部，归纳假设使用的名称与我们正在证明的定理名称相同（#[#strong[reverse\_append]]）。
@@ -773,16 +808,15 @@ theorem reverse_append {α : Type} :
 作为参考，#[#strong[策略式证明]]如下:
 
 ```txt
-theorem reverse_append_tactical {α : Type} (xs ys : List
-   α) :
+theorem reverse_append_tactical {α : Type} (xs ys : List α) :
 ```
 
 ```txt
-  reverse (xs ++ ys) = reverse ys ++ reverse xs :=
+    reverse (xs ++ ys) = reverse ys ++ reverse xs :=
 by
-  induction xs with
-  | nil           => simp [reverse]
-  | cons x xs' ih => simp [reverse, ih]
+    induction xs with
+    | nil          => simp [reverse]
+    | cons x xs' ih => simp [reverse, ih]
 ```
 
 如果我们用 #[#strong[\[y\]]] 代替 #[#strong[ys]]，该定理同样是可证明且有用的。但尽可能一般地陈述定理是一个好习惯，这会使库更具可重用性。此外，在归纳证明中，为了获得足够强的归纳假设，这通常是必需的。一般而言，寻找合适的归纳方式和定理需要思考和创造力。
@@ -790,11 +824,11 @@ by
 Lean 支持对多个变量同时进行模式匹配（例如上面的 #[#strong[xs]] 和 #[#strong[ys]]）。此时模式之间用逗号分隔。其一般格式为:
 
 ```txt
-theorem name (参数 1 : 类型 1) . . . (参数 m : 类型 m) :
+theorem name (参数 1 : 类型 1) ... (参数 m : 类型 m) :
     语句
-  | 模式 1 => 证明 1
-
-  | 模式 n => 证明 n
+    | 模式 1 => 证明 1
+        :
+    | 模式 n => 证明 n
 ```
 
 注意它与 #[#strong[def]] 的语法（第 2.2 节）有很强的相似性。事实上，这两个命令几乎完Opaque Transparent全相同，但 #[#strong[theorem]] 认为定义的项或证明是#[#strong[不透明]]的，而 #[#strong[def]] 则保持其#[#strong[透明]]。由于一旦定理被证明，实际的证明就不再重要了（第 12 章），因此稍后无需对其进行展开。#[#strong[let]] 和 #[#strong[have]] 之间也存在类似的区别。
@@ -810,16 +844,41 @@ theorem name (参数 1 : 类型 1) . . . (参数 m : 类型 m) :
 #[#strong[证明命令]]
 
 ```txt
-assume      声明假设
-calc        通过传递性组合证明
+assume 声明假设
+calc 通过传递性组合证明
 ```
 
 = 4.9. 新引入的 Lean 结构总结 <lean-1>
 
-#table(
-  columns: 2,
-  [fix], [固定变量], [have], [声明中间定理], [let], [引入局部定义], [show], [声明目标], [策略], [], [calc], [通过传递性组合证明], [have], [声明中间定理], [let], [引入局部定义]
-)
+fix
+
+固定变量
+
+have
+
+声明中间定理
+
+let
+
+引入局部定义
+
+show
+
+声明目标
+
+策略
+
+calc
+
+通过传递性组合证明
+
+have
+
+声明中间定理
+
+let
+
+引入局部定义
 
 = 函数式与逻辑编程 <section>
 

@@ -95,55 +95,10 @@ Lean 的核心库仅包含基本定义和工具。#[#strong[mathlib]] 则提供�
 
 6Jasmin Blanchette \(#link("mailto:jasmin.blanchette@ifi.lmu.de")[jasmin.blanchette\@ifi.lmu.de]\)
 
-¬ Λ \<\/td\>
-
-and V
-
-→ -\> ↔ &
-
-lt;-\> A 
-
-3
-
-≤ &
-
-lt;= ≥
-
-&gt;=
-
-≠
-
-≈
-
-1#[#sub[]]
-
-∅ \<\/td\>
-
-empty U \<\/td\>
-
-union
-
-n
-
-∈
-
-o
-
-← &
-
-lt;-
-
-⇒
-
-=\> ⇒ =
-
-=\>
-
-\[\[\]
-
-+ ```text
-                   α</td><td>\a</td></tr><tr><td>β</td><td colspan=2>\b                        Y</td><td>\g                        ε</td><td>\e</td></tr><tr><td>σ</td><td colspan=2>\s                         0</td><td>\0                        1</td><td>\1</td></tr><tr><td>2</td><td colspan=2>\2                        3</td><td rowspan=3 colspan=2>\4 \6                              \77 \9</td></tr><tr><td>5</td><td>\5</td><td></td></tr><tr><td>8</td><td>18</td><td></td></tr></table>
-```
+#table(
+  columns: 6,
+  [¬], [\\not], [∧], [\\and], [∨], [\\or], [→], [\\-\>], [↔], [\\\<-\>], [∀], [\\fo], [∃], [\\ex], [≤], [\\\<=], [≥], [\\\>=], [≠], [\\neq], [≈], [\\#[#sub[]]], [×], [\\x], [·], [\\circ], [∅], [\\empty], [∪], [\\uunion], [∩], [\\intersect], [∈], [\\in], [∫], [\\downleftharpoon], [○], [\\bigcirc], [←], [\\\<-], [→], [\\mapsto], [⇒], [\\=\>], [⇒], [\\==\>], [\[\]], [$[$], [\]\]], [\]], [·], [\\.], [α], [\\a], [β], [\\b], [γ], [\\g], [ε], [\\e], [σ], [\\s], [0], [\\0], [1], [\\1], [2], [\\2], [3], [\\3], [4], [\\4], [5], [\\5], [6], [\\6], [7], [\\7], [8], [\\8], [9], [\\9], [], []
+)
 
 #[#strong[第一部分]]
 

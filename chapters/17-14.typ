@@ -12,59 +12,59 @@ Inductive Type
 
 Quotient Type
 
-+ 通过从#[#strong[基类型]]提升函数，在#[#strong[商类型]]上定义算子，并证明它们与商关系兼容。我们在第 12.5.1 节使用这种方法构造了类型 $"乙" 。$ 它也可用于 ℚ 和 $RR _ ( Omega )$
++ 通过从#[#strong[基类型]]提升函数，在#[#strong[商类型]]上定义算子，并证明它们与商关系兼容。我们在第 12.5.1 节使用这种方法构造了类型 $ZZ_( circle.tiny )$ 它也可用于 ℚ 和 $R_(o)$
 
 = 14.1 有理数 <section>
 
 Rational Number
 
-#[#strong[有理数]]是可以表示为整数 n 和 d 之分数 $n / d$ 的数，其中 $d != 0$
+#[#strong[有理数]]是可以表示为整数 n 和 d 之分数 n\/d 的数，其中 $d != 0$
 
 ```txt
 structure Fraction where
-  num           : ℤ
-  denom         : ℤ
-  denom_Neq_zero : denom ≠ 0
-     Numerator  Denominator
+    num            : Z
+    denom            : Z
+    denom_Neq_zero : denom ≠ 0
+        Numerator       Denominator
 ```
 
 数 n 称为#[#strong[分子]]，数 d 称为#[#strong[分母]]。有理数作为分数的表示并不唯一。例如，有理数 1\/2、2\/4 和 −1\/−2 都相等。这种分数表示将作为我们要取商的基类型。
 
-若两个分数 $n _ ( 1 ) / d _ ( 1 )$ 和 $n _ ( 2 ) / d _ ( 2 )$ 的分子与分母之比相同，即 $p m b ( n ) _ ( 1 ) * p m b ( d ) _ ( 2 ) = p m b ( n ) _ ( 2 ) * p m b ( d ) _ ( 1 )$ ，它们就表示同一个有理数。为了按此关系构造类型 #[#strong[Fraction]] 上的商，我们要证明该关Equivalence Relation Type Class系是#[#strong[等价关系]]。这可以通过把 #[#strong[Fraction]] 声明为 #[#strong[Setoid 类型类]]的实例来实现:
+若两个分数 $n_1 / d_1$ 和 $n_2 / d_2$ 的分子与分母之比相同，即 $n_(1)*d_(2)=n_(2)*d_(1)$ ，它们就表示同一个有理数。为了按此关系构造类型 #[#strong[Fraction]] 上的商，我们要证明该关Equivalence Relation Type Class系是#[#strong[等价关系]]。这可以通过把 #[#strong[Fraction]] 声明为 #[#strong[Setoid 类型类]]的实例来实现:
 
 #[#strong[namespace Fraction]]
 
 ```txt
 instance Setoid : Setoid Fraction :=
-  { r :=
-      fun a b : Fraction ↦ num a * denom b = num b *
-   denom a
+{ r :=
+    fun a b : Fraction ↦ num a * denom b = num b *
+denom a
     iseqv :=
-      { refl := by aesop
+    { refl := by aesop
         symm := by aesop
         trans :=
-         by
-            intro a b c heq_ab heq_bc
-           apply Int.eq_of_mul_eq_mul_right (
-   denom_Neq_zero b)
-           calc
-             num a * denom c * denom b
-              = num a * denom b * denom c :=
-               by ac_rfl
-               = num b * denom a * denom c :=
-                by rw [heq_ab]
-               = num b * denom c * denom a :=
-               by ac_rfl
-               = num c * denom b * denom a :=
-               by rw [heq_bc]
-               = num c * denom a * denom b :=
-               by ac_rfl } }
+            by
+                intro a b c heq_ab heq_bc
+                apply Int.eq_of_mul_eq_mul_right (
+denom_Neq_zero b)
+                calc
+                    num a * denom c * denom b
+                    = num a * denom b * denom c :=
+                        by ac_rfl
+                    _ = num b * denom a * denom c :=
+                        by rw [heq_ab]
+                    _ = num b * denom c * denom a :=
+                        by ac_rfl
+                    _ = num c * denom b * denom a :=
+                        by rw [heq_bc]
+                    _ = num c * denom a * denom b :=
+                        by ac_rfl } }
 ```
 
 ```txt
 theorem Setoid_Iff (a b : Fraction) :
     a ≈ b ↔ num a * denom b = num b * denom a :=
-  by rfl
+by rfl
 ```
 
 ```txt
@@ -73,9 +73,9 @@ end Fraction
 
 于是我们可以把有理数类型定义为该集族上的商:
 
-```ocaml
+```txt
 def Rat : Type :=
-  Quotient Fraction.Setoid
+    Quotient Fraction.Setoid
 ```
 
 为了定义零、一、加法、乘法以及其他运算，我们先在 #[#strong[Fraction]] 类型上定义它们。要将两个分数相加，我们把它们转换为同分母形式，并把分子相加。最容易使用的公分母就是两个分母的乘积:
@@ -84,47 +84,50 @@ def Rat : Type :=
 
 = 14.1. 有理数 <1>
 
-```txt
+```autohotkey
 instance Add : Add Fraction :=
-  { add := fun a b : Fraction ↦
-     { num             := num a * denom b + num b *
-   denom a
-        denom          := denom a * denom b
-        denom_Neq_zero := by simp [denom_Neq_zero] } }
+{ add := fun a b : Fraction ↦
+    { num            := num a * denom b + num b *
+denom a
+    denom            := denom a * denom b
+    denom_Neq_zero := by simp [denom_Neq_zero] } }
 ```
 
 我们把这些运算注册为 #[#strong[Add]] 等语法型类型类的实例，以便能在 #[#strong[Fraction]] 上使用 + 等方便的记法。类似地，我们把零定义为 #[#strong[0 := 0\/1]]，把一定义为#[#strong[1 := 1\/1]]，并把乘法定义为分子与分母分别相乘。
 
 为了把这些运算提升到有理数类型 #[#strong[Rat]] 上，我们必须证明它们与 ≈ #[#strong[兼容]]:
 
-```txt
+```verilog
 @[simp] theorem add_num (a b : Fraction) :
     num (a + b) = num a * denom b + num b * denom a :=
-  by rfl
+by rfl
 
 @[simp] theorem add_denom (a b : Fraction) :
     denom (a + b) = denom a * denom b :=
-  by rfl
+by rfl
 
 theorem Setoid_add {a a' b b' : Fraction} (ha : a ≈ a')
-      (hb : b ≈ b') :
+    (hb : b ≈ b') :
     a + b ≈ a' + b' :=
-  by
+by
     simp [Setoid_Iff, add_denom, add_num] at *
     calc
-      (num a * denom b + num b * denom a)
-          * (denom a' * denom b')
-      = num a * denom a' * denom b * denom b'
-        + num b * denom b' * denom a * denom a' :=
-        by grind
-        = num a' * denom a * denom b * denom b'
+        (num a * denom b + num b * denom a)
+            * (denom a' * denom b')
+        = num a * denom a' * denom b * denom b'
+            + num b * denom b' * denom a * denom a' :=
+            by grind
+        _ = num a' * denom a * denom b * denom b'
             + num b' * denom b * denom a * denom a' :=
-        by simp [*]
-      _ = (num a' * denom b' + num b' * denom a')
+            by simp [*]
+        _ = (num a' * denom b' + num b' * denom a')
             * (denom a * denom b) :=
-        by grind
-end Fraction end Fraction
+            by grind
+
+end_Fraction
 ```
+
+#[#strong[end Fraction]]
 
 然后我们可以使用 #[#strong[Quotient.lift]]\(₂\) 定义 #[#strong[Rat]] 上的运算，并实例化相关的语法型类型类，例如
 
@@ -134,12 +137,11 @@ namespace Rat
 
 ```txt
 instance Add : Add Rat :=
-  { add := Quotient.lift₂ (fun a b : Fraction ↦ mk (a +
-   b))
-      (by
-         intro a b a' b' ha hb
-         apply Quotient.sound
-         exact Fraction.Setoid_add ha hb) }
+{ add := Quotient.lift₂ (fun a b : Fraction ↦ mk (a + b))
+    (by
+        intro a b a' b' ha hb
+        apply Quotient.sound
+        exact Fraction.Setoid_add ha hb) }
 ```
 
 ```txt
@@ -153,8 +155,8 @@ end Rat
 ```scala
 def Rat.IsCanonical (a : Fraction) : Prop :=
   Fraction.denom a > 0
-  ∧ Nat.Coprime (Int.natAbs (Fraction.num a))
-      (Int.natAbs (Fraction.denom a))
+  ^ Nat.Coprime (Int.natAbs (Fraction.num a))
+    (Int.natAbs (Fraction.denom a))
 
 def Rat : Type :=
   {a : Fraction // Rat.IsCanonical a}
@@ -167,49 +169,52 @@ def Rat : Type :=
 有些有理数序列看起来会收敛，因为序列中的数彼此越来越接近，但它们并不收敛到某个有理数。序列
 
 
-$ a_(0) & = 1 a_(1) & = 1.4 a_(2) & = 1.41 a_(3) & = 1.414 a_(4) & = 1.4142 & v d o t s $
+$ a _ (0) = 1 \ a _ (1) = 1. 4 \ a _ (2) = 1. 4 1 \ a _ (3) = 1. 4 1 4 \ a _ (4) = 1. 4 1 4 2 \ v d o t s $
 
 
-就是这样的序列，其中 a 是满足 $a _ ( n )$ $a _ ( n ) ^ ( 2 ) < 2$ 且小数点后有 n 位的最大数。它看起来会收敛，因为每个 $a _ ( n )$ 与后续任何数的距离至多为 $1 0 ^ ( - n )$ ，但其极限是 $( sqrt(2) ) in.not QQ _ ( circle.tiny )$ 。在这个Completion意义上，有理数是不完备的，而实数是它们的#[#strong[完备]] $"化" 。$ 为了构造实数，我们需要填补这些看起来会收敛但并不收敛的序列所揭示出的空隙。Cauchy Sequence
+就是这样的序列，其中 a 是满足 $a_(n)$ $a_(n)^(2)<2$ 且小数点后有 n 位的最大数。它看起来会收敛，因为每个 $a_(n)$ 与后续任何数的距离至多为 $10^(-n)$ ，但其极限是 $sqrt(2) in.not QQ$ 。在这个Completion意义上，有理数是不完备的，而实数是它们的#[#strong[完备 化]]。 为了构造实数，我们需要填补这些看起来会收敛但并不收敛的序列所揭示出的空隙。Cauchy Sequence
 
-#[#strong[柯西序列]]捕捉了「看起来会收敛」的序列这一概念。若对任意 $epsilon > 0$ ，都存在一个 $N in NN$ ，使得对所有 $m >= N$ ，都有 $| a _ ( N ) - a _ ( m ) | < epsilon$ ，则序列 $a _ ( 0 ) , a _ ( 1 ) , dots.h$ . 是柯西序$"列" 。$ 换言之，无论我们把 ε 选得多小，总能在序列中找到一个点，从该点开始，所有后续数的偏离都小于 $epsilon _ ( 0 )$
+#[#strong[柯西序列]]捕捉了「看起来会收敛」的序列这一概念。若对任意 $epsilon > 0$ ，都存在一个 $N i n N N$ ，使得对所有 $m >= N$ ，都有 $|a_(N) - a_(m)| < epsilon$ ，则序列 $a_0, a_1, dots.h$ . 是柯西序列。 换言之，无论我们把 ε 选得多小，总能在序列中找到一个点，从该点开始，所有后续数的偏离都小于 $epsilon _(0)$
 
-我们把有理数序列形式化为函数 $sans(f) : NN -> QQ$ ，并用 #[#strong[abs]] 表示绝对值 $| | circle.tiny$ 这给出了柯西序列的如下 Lean 定义:
+我们把有理数序列形式化为函数 $f:NN t o Q Q$ ，并用 #[#strong[abs]] 表示绝对值 | |。 这给出了柯西序列的如下 Lean 定义:
 
-$& ( sans(d e f) quad mono(I s C a u c h y S e q) quad ( sans(f) quad : quad sans(N) quad -> quad sans(0) ) quad : quad sans(P r o p) quad : = ) & ( quad forall sans(epsilon) quad > quad sans(0) , quad exists sans(N) , quad forall sans(m) quad >= quad sans(N) , quad sans(a b s) quad ( sans(f) quad sans(N) quad "_" sans(f) quad sans(m) ) quad < quad sans(epsilon) )$
+```txt
+def IsCauchySeq (f : N → Q) : Prop :=
+    ∀ε > 0, ∃N, ∀m ≥ N, abs (f N - f m) < ε
+```
 
 并非每个序列都是柯西序列:
 
 ```ocaml
 theorem id_Not_CauchySeq :
-    ¬ IsCauchySeq (fun n : ℕ ↦ (n : ℚ)) :=
-  by
+    ¬ IsCauchySeq (fun n : N ↦ (n : Q)) :=
+by
     rw [IsCauchySeq]
     intro h
     cases h 1 zero_lt_one with
     | intro i hi =>
-      have hi_succi :=
-        hi (i + 1) (by simp)
-      simp at hi_succi
+        have hi_succi :=
+            hi (i + 1) (by simp)
+        simp at hi_succi
 ```
 
 我们把柯西序列类型定义为一个子类型:
 
 ```txt
 def CauchySeq : Type :=
-  {f : ℕ → ℚ // IsCauchySeq f}
+{f : N → Q // IsCauchySeq f}
 ```
 
 有一个从 #[#strong[CauchySeq]] 中提取实际序列的辅助函数会很方便:
 
-```txt
-def seqOf (f : CauchySeq) : ℕ → ℚ :=
-  Subtype.val f
+```batch
+def seqOf (f : CauchySeq) : N → Q :=
+    Subtype.val f
 ```
 
-该构造的基本思想是用柯西序列表示实数。每个柯西序列都表示以它为极限的实数；例如，序列 $a _ ( n ) = 1 / n$ 表示实数 0，而序列 1, 1.4, 1.41, …表示实数 $sqrt(2) circle.tiny$
+该构造的基本思想是用柯西序列表示实数。每个柯西序列都表示以它为极限的实数；例如，序列 $a_(n) = 1 / n$ 表示实数 0，而序列 1, 1.4, 1.41, …表示实数 $sqrt(2)$
 
-两个不同的柯西序列可以表示同一个实数；例如，序列 $a _ ( n ) = 1 / n$ 和常序列 $b _ ( eta ) = 0$都表示 $0 _ ( circle.tiny )$ 因此，我们需要对表示同一实数的序列取商。当两个序列的差收敛到零时，它们表示同一个实数:
+两个不同的柯西序列可以表示同一个实数；例如，序列 $a_(n) = 1 / n$ 和常序列 $b_(n) = 0$都表示 0。 因此，我们需要对表示同一实数的序列取商。当两个序列的差收敛到零时，它们表示同一个实数:
 
 ```txt
 namespace CauchySeq
@@ -219,33 +224,33 @@ namespace CauchySeq
 instance Setoid : Setoid CauchySeq :=
 { r :=
     fun f g : CauchySeq ↦
-      ∀ε > 0, ∃N, ∀m ≥ N, abs (seqOf f m - seqOf g m) <
-   ε
-  iseqv :=
+        ∀ε > 0, ∃N, ∀m ≥ N, abs (seqOf f m - seqOf g m) <
+    ε
+    iseqv :=
     { refl :=
         by
-          intro f ε hε
-          apply Exists.intro 0
-          aesop
-      symm :=
+            intro f ε hε
+            apply Exists.intro 0
+            aesop
+        symm :=
         by
-          intro f g hfg ε hε
-          cases hfg ε hε with
-          | intro N hN =>
-            apply Exists.intro N
-            intro m hm
-            rw [abs_sub_comm]
-            apply hN m hm
-      trans :=
+            intro f g hfg ε hε
+            cases hfg ε hε with
+            | intro N hN =>
+                apply Exists.intro N
+                intro m hm
+                rw [abs_sub_comm]
+                apply hN m hm
+        trans :=
         by
-          intro f g h hfg hgh ε hε
-          cases hfg (ε / 2) (by linarith) with
-          | intro N₁ hN₁ =>
+            intro f g h hfg hgh ε hε
+            cases hfg (ε / 2) (by linarith) with
+            | intro N₁ hN₁ =>
 ```
 
 = 14.2. 实数 <1>
 
-```verilog
+```txt
 cases hgh (ε / 2) (by linarith) with
 | intro N₂ hN₂ =>
   apply Exists.intro (max N₁ N₂)
@@ -255,11 +260,11 @@ cases hgh (ε / 2) (by linarith) with
     ≤ abs (seqOf f m - seqOf g m)
       + abs (seqOf g m - seqOf h m) :=
       by apply abs_sub_le
-    < ε / 2 + ε / 2 :=
+_ < ε / 2 + ε / 2 :=
     add_lt_add (hN₁ m (le_of_max_le_left hm
 
       (hN₂ m (le_of_max_le_right hm))
-   = ε :=
+_ = ε :=
     by simp } }
 ```
 
@@ -267,8 +272,8 @@ cases hgh (ε / 2) (by linarith) with
 theorem Setoid_iff (f g : CauchySeq) :
     f ≈ g ↔
     ∀ε > 0, ∃N, ∀m ≥ N, abs (seqOf f m - seqOf g m) < ε
-   :=
-  by rfl
+    :=
+by rfl
 ```
 
 ```txt
@@ -277,47 +282,49 @@ end CauchySeq
 
 使用这个 #[#strong[Setoid]] 实例，我们现在可以定义实数:
 
-```scala
+```txt
 def Real : Type :=
-  Quotient CauchySeq.Setoid
+    Quotient CauchySeq.Setoid
 ```
 
 与有理数一样，我们需要定义零、一、加法、乘法以及其他算子。我们先在#[#strong[CauchySeq]] 上定义它们，然后再提升到 #[#strong[Real]]。对于常量 0 和1，我们可以简单地把它们定义为常序列。任何常序列都是柯西序列:
 
-```ocaml
+```txt
 namespace CauchySeq
-def const (q : ℚ) : CauchySeq :=
-  Subtype.mk (fun _ : ℕ ↦ q)
+
+def const (q : Q) : CauchySeq :=
+  Subtype.mk (fun _ : N ↦ q)
     (by
-       rw [IsCauchySeq]
-       intro ε hε
-       aesop)
+      rw [IsCauchySeq]
+      intro ε hε
+      aesop)
 ```
 
 ```txt
-    end CauchySeq
-                 Syntactic
-我们可以为 Real 声明语法型类型类 Zero 和 One 的实例：
+end CauchySeq
+
+我们可以为 Real 声明语法型类型类 Zero 和 One 的实例:
 ```
 
 ```txt
 instance Zero : Zero Real :=
-  { zero := ⟦CauchySeq.const 0⟧ }
+{ zero := [[CauchySeq.const 0]] }
 ```
 
-```yaml
+```txt
 instance One : One Real :=
-  { one := ⟦CauchySeq.const 1⟧ }
+{ one := [[CauchySeq.const 1]] }
 ```
 
 定义实数的加法需要稍多一些工作。我们通过逐项相加序列元素来定义柯西序列上的加法:
 
-```txt
+```autohotkey
 namespace CauchySeq
+
 instance Add : Add CauchySeq :=
-  { add := fun f g : CauchySeq ↦
-      Subtype.mk (fun n : ℕ ↦ seqOf f n + seqOf g n)
-   sorry }
+{ add := fun f g : CauchySeq ↦
+    Subtype.mk (fun n : N ↦ seqOf f n + seqOf g n)
+    sorry }
 ```
 
 这个定义要求证明:在 f 和 g 是柯西序列的前提下，结果也是柯西序列。该证明很长，上面用 #[#strong[sorry]] 代替。
@@ -326,61 +333,61 @@ instance Add : Add CauchySeq :=
 
 ```txt
 theorem Setoid_add {f f' g g' : CauchySeq} (hf : f ≈ f')
-      (hg : g ≈ g') :
+    (hg : g ≈ g') :
     f + g ≈ f' + g' :=
-  by
+by
     intro ε₀ hε₀
     simp
     cases hf (ε₀ / 2) (by linarith) with
     | intro Nf hNf =>
-      cases hg (ε₀ / 2) (by linarith) with
-      | intro Ng hNg =>
-        apply Exists.intro (max Nf Ng)
-        intro m hm
-        calc
-          abs (seqOf (f + g) m - seqOf (f' + g') m)
-          = abs ((seqOf f m + seqOf g m)
+        cases hg (ε₀ / 2) (by linarith) with
+        | intro Ng hNg =>
+            apply Exists.intro (max Nf Ng)
+            intro m hm
+            calc
+                abs (seqOf (f + g) m - seqOf (f' + g') m)
+                = abs ((seqOf f m + seqOf g m)
 ```
 
 = 14.2. 实数 <2>
 
 ```txt
-  - (seqOf f' m + seqOf g' m)) :=
+- (seqOf f' m + seqOf g' m)) :=
   by rfl
- = abs ((seqOf f m - seqOf f' m)
+_ = abs ((seqOf f m - seqOf f' m)
     + (seqOf g m - seqOf g' m)) :=
- by
+  by
     have arg_eq :
       seqOf f m + seqOf g m
-       - (seqOf f' m + seqOf g' m) =
-      seqOf f m - seqOf f' m
-       + (seqOf g m - seqOf g' m) :=
-      by linarith
-    rw [arg_eq]
+        - (seqOf f' m + seqOf g' m) =
+          seqOf f m - seqOf f' m
+            + (seqOf g m - seqOf g' m) :=
+          by linarith
+      rw [arg_eq]
 _ ≤ abs (seqOf f m - seqOf f' m)
     + abs (seqOf g m - seqOf g' m) :=
   by apply abs_add_le
- < ε₀ / 2 + ε₀ / 2 :=
+_ < ε₀ / 2 + ε₀ / 2 :=
   add_lt_add (hNf m (le_of_max_le_left hm))
     (hNg m (le_of_max_le_right hm))
 _ = ε₀ :=
- by simp
+  by simp
 ```
 
 ```txt
 end CauchySeq
 ```
 
-为了证明 $f + g = f ^ ( ' ) + g ^ ( ' )$ ，给定 $epsilon _ ( circle.tiny ) > 0$ 后，我们必须说明存在一个数 N，使得
+为了证明 $f + g approx f' + g'$ ，给定 $epsilon _( theta ) > 0$ 后，我们必须说明存在一个数 N，使得
 
 
-$ sans(N m) , sans(m) >= sans(N) -> sans(a b s) ( sans(s e q 0 f) ( sans(f) + sans(g) ) sans(m) - sans(s e q 0 f) ( sans(f) ^ ( s t a r ) + sans(g) ^ ( s t a r ) ) sans(m) ) < epsilon _ ( b u l l e t ) $
+$ forall m, m >= N -> op("abs") (op("seqOf") (f + g) m - op("seqOf") (f ^ (') + g ^ (')) m) < epsilon _ (0) $
 
 
-为了得到 N，我们使用 $f approx f ^ ( ' )$ 和 $g approx g ^ ( i ) c$ 。等价式 $f approx f ^ ( ' )$ 告诉我们，对任意 $epsilon > 0$都存在一个数 Nf，使得对所有 $sans(m) >= sans(N) sans(f)$ ，都有 $sans(a b s) ( sans(s e q 0 f) sans(f) sans(m) - sans(s e q 0 f) sans(f) ^ ( i n t e r c a l ) sans(m) ) < sans(epsilon) _ ( circle.tiny )$事实 $g approx g ^ ( ' )$ 给出了一个具有类似性质的数 $N _ ( bold(g) _ ( 0 ) )$ 为了最终能完成计算，我们对 $epsilon : =$ $epsilon _ ( upright(e) ) / 2$ 取数 #[#strong[Nf]] 和 $N _ ( bold(g) _ ( o ) )$ 然后选择 N 为 #[#strong[Nf]] 与 #[#strong[Ng]] 的最大值，这样对任意 $frak( m ) >= NN$ 都能得到这些不等式。证明末尾的 #[#strong[calc]] 块建立了:对所有 $frak( m ) >= sans(N)$
+为了得到 N，我们使用 $f approx f'$ 和 $g approx g^(')$ 。等价式 $f approx f'$ 告诉我们，对任意 $epsilon > Theta$都存在一个数 Nf，使得对所有 m ≥ Nf ，都有 abs \(seq0f f m - seq0f f' m\) \< ε。事实 $frak(g) approx frak(g)^(')$ 给出了一个具有类似性质的数 #[#strong[Ng]]。 为了最终能完成计算，我们对 #[#strong[ε :=]] $epsilon "_" 0 / 2$ 取数 #[#strong[Nf]] 和 #[#strong[Ng]]。 然后选择 N 为 #[#strong[Nf]] 与 #[#strong[Ng]] 的最大值，这样对任意 $m >= N$ 都能得到这些不等式。证明末尾的 #[#strong[calc]] 块建立了:对所有 #[#strong[m ≥ N]]
 
 
-$ sans(a b s) ( sans(s e q 0 f) ( sans(f) + sans(g) ) sans(m) - sans(s e q 0 f) ( sans(f) ^ ( sans(i) ) + sans(g) ^ ( sans(i) ) ) sans(m) ) < epsilon _ ( circle.tiny ) $
+$ "abs" ("seqOf" (f + g) m - "seqOf" (f ^ (') + g ^ (')) m) < epsilon _ (o) $
 
 
 证明了柯西序列上的加法与 ≈ 兼容之后，我们就可以在 #[#strong[Real]] 上定义加法:
@@ -389,14 +396,14 @@ $ sans(a b s) ( sans(s e q 0 f) ( sans(f) + sans(g) ) sans(m) - sans(s e q 0 f) 
 
 ```txt
 instance Add : Add Real :=
-{ add := Quotient.lift₂ (fun a b : CauchySeq ↦ ⟦a + b⟧)
+{ add := Quotient.lift₂ (fun a b : CauchySeq ↦ [[a + b]])
 ```
 
-```txt
+```typescript
 (by
-   intro a b a' b' ha hb
-   apply Quotient.sound
-   exact CauchySeq.Setoid_add ha hb) }
+    intro a b a' b' ha hb
+    apply Quotient.sound
+    exact CauchySeq.Setoid_add ha hb) }
 ```
 
 我们可以继续用这种方式定义乘法和其他算子。总之，实数被定义为柯西序列上的商，而柯西序列又被定义为 #[#strong[ℕ → ℚ]] 的子类型。

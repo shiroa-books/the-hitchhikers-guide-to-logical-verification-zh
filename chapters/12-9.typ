@@ -29,7 +29,13 @@ Watt 的研究只是众多例子之一。证明助手被广泛用于编程语言
 
 我们引入 WHILE1，这是一种具有以下文法的极简命令式语言:
 
-$sans(S) : := & sans(s k i p) & & ( "空操作" ) | & sans(x) := sans(a) & & ( "赋值" ) & | sans(S); sans(S) & & ( "顺序组合" ) & | sans(i f b t h e n S e l s e S) & & ( "条件语句" ) & | sans(w h i l e b d o S) & & (sans(w h i l e "循环"))$
+```autohotkey
+S ::= skip          (空操作)
+    | x := a           (赋值)
+    | S; S            (顺序组合)
+    | if b then S else S   (条件语句)
+    | while b do S       (while 循环)
+```
 
 Statement Command Arithmetic Expression其中 S 代表#[#strong[语句]]（也称为#[#strong[命令]]或程序），x 代表程序变量，a 代表#[#strong[算术表达式]]，而Boolean Expression b 代表#[#strong[布尔表达式]]。
 
@@ -53,11 +59,11 @@ Effectful Program
 
 ```ocaml
 inductive Stmt : Type where
-  | skip      : Stmt
-  | assign    : String → (State → ℕ) → Stmt
-  | seq       : Stmt → Stmt → Stmt
+  | skip          : Stmt
+  | assign      : String → (State → N) → Stmt
+  | seq          : Stmt → Stmt → Stmt
   | ifThenElse : (State → Prop) → Stmt → Stmt → Stmt
-  | whileDo : (State → Prop) → Stmt → Stmt
+  | whileDo      : (State → Prop) → Stmt → Stmt
 ```
 
 中缀语法 #[#strong[S; T]] 是 #[#strong[Stmt.seq S T]] 的简写。
@@ -66,11 +72,11 @@ inductive Stmt : Type where
 
 以下这个小程序展示了深嵌入的 WHILE 语法（及其浅嵌入的方面）:
 
-```ocaml
+```txt
 def sillyLoop : Stmt :=
-  Stmt.whileDo (fun s ↦ s "x" > s "y")
+    Stmt Mold Do (fun s ↦ s "x" > s "y")
     (Stmt.skip;
-     Stmt.assign "x" (fun s ↦ s "x" - 1))
+        Stmt Assign "x" (fun s ↦ s "x" - 1))
 ```
 
 = 9.3 大步语义 <1>
@@ -86,7 +92,7 @@ Operational Semantics Interpreter Big-Step Semantics Small-Step Semantics#[#stro
 根据 WHILE 程序的定义，状态 s 是一个类型为 #[#strong[String → ℕ]] 的函数。下面是一个判断示例:
 
 
-$ (x := x + y ; y := 0, [x |-> 3, y |-> 5]) ==> [x |-> 8, y |-> 6] $
+$ (x := x + y; y := 0, [ x |-> 3, y |-> 5 ]) ==> [ x |-> 8, y |-> 0 ] $
 
 
 我们使用#[#strong[非形式记法 \[x ↦ 3, y ↦ 5\]]] 来表示函数 #[#strong[fun v ↦ if v = "x" then 3 else if v = "y" then 5 else 0]]，对于 #[#strong[\[x ↦ 8, y ↦ 0\]]] 也是类似。直观上，该判断成立。
@@ -94,33 +100,33 @@ $ (x := x + y ; y := 0, [x |-> 3, y |-> 5]) ==> [x |-> 8, y |-> 6] $
 rivation RuleFormal System指定这种语义的传统方法是通过一个#[#strong[推导规则]]的#[#strong[形式系统]]，其风格类似于第 1.3 和 4.6 节Typing Rule中介绍的#[#strong[类型规则]]。下面给出了大步语义判断的推导规则。这些规则可以被看作是WHILE 程序的理想化解释器。
 
 
-$ overline((upright(s)upright(k i p),upright(s)) ==> upright(s))^(upright(S)upright(k i p)) $
+$ overline((("skip" , upright(s)) ==> upright(s))) ^ ("SKIP") $
 
 
 
-$ (x:=a, s) ==> upright(s)[x |-> a s] $
+$ overline(((x : = a , s) ==> s [ x |-> a s ])) ^ ("ASSIGN") $
 
 
 
-$ frac((sans(S), sans(s)) ==> sans(t) quad (sans(T), sans(t)) ==> sans(u), (sans(S); sans(T), sans(s)) ==> sans(u)) sans(S) sans(t) sans(Q) $
+$ frac((S , s) ==> t quad (T , t) ==> u, (S ; T , s) ==> u) _ ("SEQ") $
 
 
 
-$ frac((sans(S), sans(s)) ==> sans(t), (sans(i) sans(f) sans(b) sans(t) sans(h e n) sans(S) sans(e) sans(l) sans(s e) sans(T), sans(s)) ==> sans(t)) sans(l) sans(t) - sans(T) sans(R) sans(u) sans(t) $
+$ frac((S , s) ==> t, ("if b then S else T, s") ==> t) "IF - TRUE" quad "若 b s 为 true" $
 
 
 
-$ frac((sans(T), sans(s)) ==> sans(t), (sans(i f) sans(b) sans(t h e n) sans(s) sans(e) sans(l) sans(s) sans(e) sans(T), sans(s)) ==> sans(t)) sans(I F) - sans(F A L S E) "若" sans(b) sans(s) "为" sans(f) sans(a) sans(l) sans(s) sans(e) $
+$ frac((T , s) ==> t, ("if b then S else" T , s) ==> t) "IF - FALSE" quad "若 b s 为 false" $
 
 
 
-$ frac(( sans(S"," s) ) ==> sans(t) quad ( sans(w h i l e b d o S "," t) ) ==> sans(u) quad sans(W H L E-T R U E) quad sans("若" b s "为" sans(t r u e)) overline(( ( sans(w h i l e b d o S "," s) ) ==> sans(u) )) overline(( ( sans(w h i l e b d o S "," s) ) ==> sans(s) )) quad sans(W H L E-F A L E) quad sans("若" b s "为" sans(f a l s e)), ?) $
+$ & frac((S , s) ==> t quad ("while b do S, t") ==> u, ("while b do S, s") ==> u) "WHILE - TRUE" quad "若bs为true" \ & frac "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" "_" \ & ("while b do S, s") ==> s $
 
 
-在这些规则中，#[#strong[a s]] 表示算术表达式 a 在状态 s 下的值，对于 #[#strong[b s]] 也是类似。此外，语法 $s [ x |-> sans(n) ]$ 表示与 s 完全相同的状态，除了它将变量 x 映射到 $sans(n) _ ( circle.tiny )$ 其形式化表示为:
+在这些规则中，#[#strong[a s]] 表示算术表达式 a 在状态 s 下的值，对于 #[#strong[b s]] 也是类似。此外，语法 $s[x |-> n]$ 表示与 s 完全相同的状态，除了它将变量 x 映射到 $n_(o)$ 其形式化表示为:
 
 
-$ ( sans(s) ) [ ( sans(x) ) |-> ( sans(n) ) ] = ( ( sans(f u n) ) ( sans(v) ) |-> ( sans(i) )( sans(f) ) ( sans(v) ) = ( sans(x) ) ( sans(t h e n) ) ( sans(n) ) ( sans(e l s e) ) ( sans(s) ) ( sans(v) ) ) $
+$ s [ x |-> n ] = ("fun" v |-> "if" v = x "then" n "else" s v) $
 
 
 此语法由 #[#strong[LoVelib]] 提供。
@@ -131,10 +137,10 @@ $ ( sans(s) ) [ ( sans(x) ) |-> ( sans(n) ) ] = ( ( sans(f u n) ) ( sans(v) ) |-
 
 Loop Unrolling另一种思考 While-True 的方式是将其视为#[#strong[循环展开]]。如果循环条件为真，#[#strong[while]] Compound Statement Premise #[#strong[b do S]] 就等价于#[#strong[复合语句 S; while b do S]]。While-True 的两个#[#strong[前提]]对应于 #[#strong[S;]] Instance #[#strong[while b do S]] 的 Seq 规则#[#strong[实例]]的两个前提。
 
-作为练习，让我们推导上面的示例判断。令 $s := [x |-> 3, y |-> 5], t := [x$ $|-> 8 , y |-> 5 ]$ 以及 $sans(u) := [ x |-> 8, y |-> 0 ]$ 。然后我们有:
+作为练习，让我们推导上面的示例判断。令 $s := [x |-> 3, y |-> 5]$ 、 $t := [x |-> 4]$ $|-> 8, y |-> 5]$ 以及 #[#strong[u := \[x ↦ 8, y ↦ 0\]]] 。然后我们有:
 
 
-$ frac(overline(upright(A S S I N)), (x:x+y,s) ==> t) quad x r i g h t a r r o w (upright(A S S I N)) quad overline(upright(A S S I N)) quad overline(upright(A S S I N)) quad overline(upright(A S S I N)) quad overline(upright(A S S I N)) quad overline(upright(A S S I N)) quad overline(upright(A S S I N)) quad overline(upright(A S S I N)) quad overline(upright(A S S I N)) quad overline(upright(A S S I N)) quad overline dots $
+$ overline(((x : = x + y , s) ==> t)) ^ ("ASSIGN") quad overline(((y : = theta , t) ==> u)) ^ ("ASSIGN") \ h l i n e (x := x + y; y := theta , s) ==> u _ ("SEQ") $
 
 
 推导规则可以直观地进行阅读。考虑 Seq:
@@ -164,26 +170,26 @@ inductive BigStep : Stmt × State → State → Prop where
     BigStep (Stmt.ifThenElse B S T, s) t
   | while_true (B S s t u) (hcond : B s)
       (hbody : BigStep (S, s) t)
-      (hrest : BigStep (Stmt.whileDo B S, t) u) :
-    BigStep (Stmt.whileDo B S, s) u
-  while_false (B S s) (hcond : ¬ B s) :
-    BigStep (Stmt.whileDo B S, s) s
+      (hrest : BigStep (Stmt Moldo B S, t) u) :
+    BigStep (Stmt Moldo B S, s) u
+  | while_false (B S s) (hcond : ¬ B s) :
+    BigStep (Stmt Moldo B S, s) s
 ```
 
 使用归纳谓词而非#[#strong[递归函数]]使我们能够应对#[#strong[不终止]]（发散的 #[#strong[while]]），以及对于Nondeterminism比 WHILE 更丰富的语言，能够应对#[#strong[非确定性]]。它可以说还提供了更美观的语法，更接近科学文献中传统使用的判断规则。如果我们转而尝试使用如下的递归定义:
 
 ```txt
 def eval : Stmt → State → State
-  | Stmt.skip,             s => s
-  | Stmt.assign x a,      s => s[x ↦ a s]
+  | Stmt.skip,            s => s
+  | Stmt.assign x a,        s => s[x ↦ a s]
   | Stmt.ifThenElse b S T, s =>
     if b s then eval S s else eval T s
-  | S; T,                 s => eval T (eval S s)
-  | Stmt.whileDo b S,     s =>
+  | S; T,                s => eval T (eval S s)
+  | Stmt}whileDo b S,      s =>
 ```
 
-```scala
- if b s then eval (Stmt.whileDo b S) (eval S s) else
+```txt
+if b s then eval (Stmt Moldo b S) (eval S s) else
 s
 ```
 
@@ -193,44 +199,41 @@ s
 
 ```txt
 theorem sillyLoop_from_1_BigStep :
-    (sillyLoop, (fun _ ↦ 0)["x" ↦ 1]) ⟹ (fun _ ↦ 0)
-   :=
-  by
-    rw [sillyLoop]
-    apply BigStep.while_true
-     · simp
-      apply BigStep.seq
-       · apply BigStep.skip
-       · apply BigStep.assign
-     · simp
-      apply BigStep.while_false
-      simp
+    (sillyLoop, (fun _ ↦ 0)["x" ↦ 1]) ==> (fun _ ↦ 0)
+    :=
+    by
+        rw [sillyLoop]
+        apply BigStep.while_true
+        • simp
+        • apply BigStep.seq
+            • apply BigStep.skip
+            • apply BigStep.assign
+        • simp
+            apply BigStep.while_false
+        simp
 ```
 
 = 9.4 大步语义的性质 <section>
 
 大步语义允许我们对具体程序进行推理，证明将最终状态与初始状态联系起来Determinism的定理。同样重要的是，它允许我们证明编程语言的性质，例如#[#strong[确定性]]和不终止。
 
-我们从确定性开始。这看起来像是一个平凡的性质，但很容易因为写错规则而引入非确定性。例如，在赋值规则中，如果我们将 x 误写为 y 得到 #[#strong[BigStep \(]]$sans(S t m t "_" a s s i g n times a "," s ( s [ y |-> a s ] ))$ ，我们就可以利用该规则来随意修改任何变量 $y _ ( circle.tiny )$ 换句话说，程序的执行可能会随机修改任何变量。因此，让我们验证一下我们的 WHILE 语言确实是确定性的:
+我们从确定性开始。这看起来像是一个平凡的性质，但很容易因为写错规则而引入非确定性。例如，在赋值规则中，如果我们将 x 误写为 y 得到 #[#strong[BigStep \(Stmt.assign x a, s\) \(s\[y ↦ a s\]\)]] ，我们就可以利用该规则来随意修改任何变量 $y_(0)$ 换句话说，程序的执行可能会随机修改任何变量。因此，让我们验证一下我们的 WHILE 语言确实是确定性的:
 
 ```txt
-theorem BigStep_deterministic {Ss l r} (hl : Ss ⟹ l)
-     (hr : Ss ⟹ r) :
-   l = r
+theorem BigStep_deterministic {Ss l r} (hl : Ss ⇒ l)
+    (hr : Ss ⇒ r) :
+    l = r
 ```
 
 Lean 证明位于与本章相应的演示文件中。由于技术原因，偶对 #[#strong[\(S, s\)]] 由单个变量 #[#strong[Ss]] 表示。我们在此仅提供一个非形式证明的简述:
 
-```txt
-                         Rule Induction
-证明通过对 (S, s) ⟹ l 进行规则归纳来完成。
-```
+Proof Induction 证明通过对 $(S, s) ==> l$ 进行规则归纳来完成。
 
 = 9.4. 大步语义的性质 <1>
 
-情况 Skip:要使 $( upright(s k i p) , sans(s) ) ==> sans(t)$ 成立，我们需要 $l = s _ ( 0 )$ 类似地，通过对 $( upright(s k i p) , upright(s) ) ==> upright(r)$ 进行分类讨论，我们得到 $bold(r) = bold(s) _ ( 0 )$ 因此， $bold(l) = bold(r) _ ( 0 )$情况 Assign:与 Skip 类似。
+情况 Skip:要使 #[#strong[\(skip, s\)]] $==>$ #[#strong[l]] 成立，我们需要 $l = s_(0)$ 类似地，通过对 \(skip, s\) $==>$ r 进行分类讨论，我们得到 $r = s_(0)$ 因此， $l = r_( circle.tiny )$情况 Assign:与 Skip 类似。
 
-情况 Seq:我们有假设 $( sans(S) , sans(s) ) ==> sans(t) , ( sans(T) , sans(t) ) ==> sans(l) , ( sans(S) , sans(s) ) ==> sans(t) ^ ( ' )$和 $( sans(T) , sans(t) ^ ( ' ) ) ==> sans(r)$ ，以及归纳假设 $forall bold(r), (5, s) ==> bold(r) -> bold(t) = bold(r)$ 和 #[#strong[∀r,]] $( top , upright(t) ) ==> upright(r) -> upright(l) = upright(r) _ ( 0 )$ 由第一个归纳假设以及 $( sans(s) , sans(s) ) ==> sans(t) ^ ( ' )$ ，我们推导出 $t = t ^ ( ' ) circle.tiny$ 由第二个归纳假设以及 $( sans(T) , sans(t) ^ ( ' ) ) ==> sans(r)$ ，我们推导出 $bold(l) = bold(r) _ ( 0 )$情况 If-True:由于 b s 为真， $( sans(i f b t h e n S e l s e T "," s) ) ==> bold(r)$ 只能是通过 If-True 推导出来的，因此 $( sans(S) , sans(s) ) ==> sans(r) _ ( circle.tiny )$ 归纳假设为 $forall bold(r) , ( sans(s) , sans(s))$ $bold(Gamma) ==> bold(r) -> bold(l) = bold(r)_(0)$ 我们可以将 $( sans(S) , sans(s) ) ==> sans(r)$ 应用于其上以得到 $bold(l) = bold(r) _ ( 0 )$
+情况 Seq:我们有假设 $(S,s) => t、(T,t) => l、(S,s) => t'$和 $(T, t') ==> r$ ，以及归纳假设 $forall r, (S, s) ==> r -> t = r$ 和 #[#strong[∀r,]] $(T, t) ==> r -> l = r_(0)$ 由第一个归纳假设以及 $(S,s) => t'$ ，我们推导出 $t = t'$。 由第二个归纳假设以及 $(T, t') => r$ ，我们推导出 $l = r_( circle.tiny )$情况 If-True:由于 b s 为真， \(if b then S else T, s\) $==>$ #[#strong[r]] 只能是通过 If-True 推导出来的，因此 $(S,s) => r_( circle.tiny )$ 归纳假设为 $forall r,(S,s)$\) $=> r -> l = r_( circle.tiny )$ 我们可以将 $(S,s) => r$ 应用于其上以得到 $l = r_( circle.tiny )$
 
 情况 If-False:与 If-True 类似。
 
@@ -242,7 +245,7 @@ Lean 证明位于与本章相应的演示文件中。由于技术原因，偶对
 
 ```txt
 theorem BigStep_terminates {S s} :
-    ∃t, (S, s) ⟹ t
+    ∃t, (S, s) ⇒ t
 ```
 
 该性质意味着，对于每一个语句 S 和状态 s，都存在一个状态 t，使得从 s 开始执行 S 可能会在 t 中终止。因为 WHILE 是确定性的，「可能终止」与「必定终止」含义相同。
@@ -253,40 +256,36 @@ theorem BigStep_terminates {S s} :
 
 ```txt
 @[simp] theorem BigStep_skip_Iff {s t} :
-    (Stmt.skip, s) ⟹ t ↔ t = s
+(Stmt.skip, s) ⟷ t ↔ t = s
 ```
 
 ```txt
 @[simp] theorem BigStep_assign_Iff {x a s t} :
-    (Stmt.assign x a, s) ⟹ t ↔ t = s[x ↦ a s]
+(Stmt.assign x a, s) Longrightarrow t ↔ t = s[x ↦ a s]
 ```
 
-```txt
-@[simp] theorem BigStep_seq_Iff {S T s u} :
-    (S; T, s) ⟹ u ↔ (∃t, (S, s) ⟹ t ∧ (T, t) ⟹ u)
-```
+\@\[simp\] theorem BigStep\_seq\_Iff {S T s u} : \(S; T, s\) $==>$ u $<->$ \($exists t$, \(S, s\) $==>$ t $and$ \(T, t\) $==>$ u\)
 
 ```txt
 @[simp] theorem BigStep_if_Iff {B S T s t} :
-    (Stmt.ifThenElse B S T, s) ⟹ t ↔
-    (B s ∧ (S, s) ⟹ t) ∨ (¬ B s ∧ (T, s) ⟹ t)
+(Stmt.ifThenElse B S T, s) ==> t ↔
+(B s ∧ (S, s) ==> t) ∨ (¬ B s ∧ (T, s) ==> t)
 ```
 
-```txt
+```objectivec
 theorem BigStep_while_Iff {B S s u} :
-    (Stmt.whileDo B S, s) ⟹ u ↔
-    (B s ∧ ∃t, (S, s) ⟹ t ∧ (Stmt.whileDo B S, t) ⟹
-   u)
-    ∨ (¬ B s ∧ u = s)
+    (Stmt   whileDo B S, s) ==> u ↔
+    (B s ∧ ∃t, (S, s) ==> t ∧ (Stmt whileDo B S, t) ==> u)
+    v (∃ B s ∧ u = s)
 
 @[simp] theorem BigStep_while_true_Iff {B S s u}
-      (hcond : B s) :
-    (Stmt.whileDo B S, s) ⟹ u ↔
-    (∃t, (S, s) ⟹ t ∧ (Stmt.whileDo B S, t) ⟹ u)
+    (hcond : B s) :
+    (Stmt   whileDo B S, s) ==> u ↔
+    (∃t, (S, s) ==> t ∧ (Stmt   whileDo B S, t) ==> u)
 
 @[simp] theorem BigStep_while_false_Iff {B S s t}
-      (hcond : ¬ B s) :
-    (Stmt.whileDo B S, s) ⟹ t ↔ t = s
+    (hcond : ¬ B s) :
+    (Stmt   whileDo B S, s) ==> t ↔ t = s
 ```
 
 我们将这些规则添加到 #[#strong[simp]] 集合中，但 #[#strong[BigStep\_while\_Iff]] 除外，因为它会导致 #[#strong[simp]] 陷入死循环。
@@ -295,26 +294,18 @@ theorem BigStep_while_Iff {B S s u} :
 
 大步语义的一个局限性在于，它不能让我们对#[#strong[中间状态]]进行推理。从判断 #[#strong[\(S, s]] Multithreaded Program#[#strong[\) ⟹ t]] 中，我们能看到的只有初始状态 s 和最终状态 t。这对于推理#[#strong[多线程程序]]来说过于粗粒度了，因为在多线程程序中，若干个进程可能会相互影响彼此的中间状态。此外，对于非确定性语言，大步语义没有提供表达终止性的通用方法:判断指示的是一种可能性（在状态 s 下执行 #[#strong[S 可能]]会转为状态 t），而非必然性。
 
-小步操作语义提供了更精细的视角。#[#strong[迁移谓词 ⇒]] 的类型为 $mono(S t m t times S t a t e ->)$ #[#strong[Stmt × State →]] Prop。直观上， $( sans(S) , sans(s) ) => ( sans(T) , sans(t) )$ 意味着在状态 s 下执行程序S 的一步，留下待执行 of 的程序 T 在状态 t。如果已经没有任何可执行的内容，我们则放置 #[#strong[skip]]。
+小步操作语义提供了更精细的视角。#[#strong[迁移谓词 ⇒]] 的类型为 #[#strong[Stmt × State → Stmt × State → Prop]]。直观上， $(S, s) => (T, t)$ 意味着在状态 s 下执行程序S 的一步，留下待执行 of 的程序 T 在状态 t。如果已经没有任何可执行的内容，我们则放置 #[#strong[skip]]。
 
-Execution一次#[#strong[执行]]是一个由「小」⇒ 步骤组成的有限或无限链 $( sans(S) _ ( 0 ) , sans(S) _ ( 0 ) ) => ( sans(S) _ ( 1 ) , sans(S) _ ( 1 ) ) =>$ Configuration ⋯。偶对 #[#strong[\(S, s\)]] 被称为#[#strong[配置]]；如果对于任何 #[#strong[\(T, t\)]] 都无法进行形如 $( sans(S) , sans(s) ) => ()$ Final #[#strong[T, t\)]] 的迁移，则称该配置是#[#strong[终态]]的。一个执行的示例如下:
+Execution一次#[#strong[执行]]是一个由「小」⇒ 步骤组成的有限或无限链 $(S_(0), S_(0)) => (S_(1), S_(1)) =>$ Configuration ⋯。偶对 #[#strong[\(S, s\)]] 被称为#[#strong[配置]]；如果对于任何 #[#strong[\(T, t\)]] 都无法进行形如 $(S,s) => ()$ Final #[#strong[T, t\)]] 的迁移，则称该配置是#[#strong[终态]]的。一个执行的示例如下:
 
-$& ( ) & ( ( x : = x + y ; y : = 0 , [ x |-> 3 , y |-> 5 ] ) ) & ( ) & ( => ( sans(s k i p) ; y : = 0 , [ x |-> 8 , y |-> 5 ] ) ) & ( ) & ( => ( y : = 0 , [ x |-> 8 , y |-> 5 ] ) ) & ( ) & ( => ( sans(s k i p) , [ x |-> 8 , y |-> 6 ] ) )$
-
-```txt
-                                       Assign
-       (x := a, s) ⇒ (skip, s[x ↦ a s])
-             (S, s) ⇒ (S', s')
-                                  Seq-Step
-           (S; T, s) ⇒ (S'; T, s')
-                                 Seq-Skip
-            (skip; T, s) ⇒ (T, s)
-                                If-True 若 b s 为 true
- (if b then S else T, s) ⇒ (S, s)
-                                If-False 若 b s 为 false
-(if b then S else T, s) ⇒ (T, s)
-                                                      While WHILE
+```lisp
+    (x := x + y; y := 0, [x ↦ 3, y ↦ 5])
+    (skip; y := 0,          [x ↦ 8, y ↦ 5])
+    (y := 0,          [x ↦ 8, y ↦ 5])
+    (skip,          [x ↦ 8, y ↦ 0])
 ```
+
+$frac((x := a, s) => ("skip", s[x |-> a " s"]), (S, s) => (S', s')) "SEQ-STEP"$ $frac((S; T, s) => (S'; T, s'), ("skip"; T, s) => (T, s)) "SEQ-SKIP"$ $frac("(if b then S else T, s)" => (S, s), "(if b then S else T, s)" => (T, s)) "IF-TRUE 若 b s 为 true"$ $frac("(if b then S else T, s)" => (T, s), "(if b then S else T, s)" => (T, s)) "IF-FALSE 若 b s 为 false"$
 
 = 9.5. 小步语义 <1>
 
@@ -322,9 +313,7 @@ $& ( ) & ( ( x : = x + y ; y : = 0 , [ x |-> 3 , y |-> 5 ] ) ) & ( ) & ( => ( sa
 
 有效的小步判断由推导规则给出:
 
-```txt
-(while b do S, s) ⇒ (if b then (S; while b do S) else skip, s)
-```
+$frac("(while b do S, s)" => ("if b then (S; while b do S) else skip, s"), "WHILE")$
 
 这些规则令人联想到第 6.1.2 节中的网球比赛转移系统。那个系统同样刻画了小步转移:从 0 – 0 到 #[#strong[15]] – 0，再到 #[#strong[15]] – #[#strong[15]]，依此类推。
 
@@ -340,33 +329,30 @@ $& ( ) & ( ( x : = x + y ; y : = 0 , [ x |-> 3 , y |-> 5 ] ) ) & ( ) & ( => ( sa
 
 ```txt
 inductive SmallStep : Stmt × State → Stmt × State →
-   Prop where
-  | assign (x a s) :
-    SmallStep (Stmt.assign x a, s) (Stmt.skip, s[x ↦ a
-   s])
-  | seq_step (S S' T s s') (hS : SmallStep (S, s) (S',
-   s')) :
+    Prop where
+    | assign (x a s) :
+        SmallStep (Stmt.assign x a, s) (Stmt.skip, s[x ↦ a
+    s])
+    | seq_step (S S' T s s') (hS : SmallStep (S, s) (S',
+    s')) :
 ```
 
 ```txt
-  SmallStep (S; T, s) (S'; T, s')
+SmallStep (S; T, s) (S'; T, s')
 | seq_skip (T s) :
   SmallStep (Stmt.skip; T, s) (T, s)
 | if_true (B S T s) (hcond : B s) :
   SmallStep (Stmt.ifThenElse B S T, s) (S, s)
 | if_false (B S T s) (hcond : ¬ B s) :
   SmallStep (Stmt.ifThenElse B S T, s) (T, s)
-whileDo (B S s) :
-  SmallStep (Stmt.whileDo B S, s)
-    (Stmt.ifThenElse B (S; Stmt.whileDo B S) Stmt.skip
- , s)
+| whileDo (B S s) :
+  SmallStep (Stmt   whileDo B S, s)
+    (Stmt.ifThenElse B (S; Stmt whileDo B S) Stmt.skip , s)
 ```
 
 基于小步语义，我们可以#[#strong[定义]]大步语义如下:
 
-```txt
-(S, s) ⟹ t 当且仅当 (S, s) ⇒* (skip, t)
-```
+$(S, s) ==> t$ 当且仅当 $(S, s) => *(s k i p, t)$
 
 其中 #[#strong[p\*]] 表示二元谓词 p 的#[#strong[自反传递闭包]]（#[#strong[RTC]]）。另一方面，若我们已经定义了大步语义，则可以#[#strong[证明]]上述等价定理，以#[#strong[验证]]我们的定义。
 
@@ -380,20 +366,20 @@ RTC.head : ?R ?a ?b → RTC ?R ?b ?c → RTC ?R ?a ?c
 
 ```txt
 theorem sillyLoop_from_1_SmallStep :
-    (sillyLoop, (fun _ ↦ 0)["x" ↦ 1]) ⇒*
+    (sillyLoop, (fun _ ↦ 0) ["x" ↦ 1]) ⇒*
     (Stmt.skip, (fun _ ↦ 0)) :=
-  by
+by
     rw [sillyLoop]
     apply RTC.head
-      apply SmallStep.whileDo
-       apply RTC.head
-        apply SmallStep.if_true
-        aesop
-        apply RTC.head
-         apply SmallStep.seq_step
-          apply SmallStep.seq_skip
-          apply RTC.head
-           · apply SmallStep.seq_step
+    • apply SmallStep MoldDo
+    • apply RTC.head
+        • apply SmallStep if true
+            aesop
+        • apply RTC.head
+            • apply SmallStep seq step
+                apply SmallStep seq skip
+            • apply RTC.head
+                • apply SmallStep seq step
 ```
 
 ```python
@@ -405,26 +391,26 @@ theorem SmallStep_skip {S s t} :
 
 ```txt
 apply SmallStep.assign
-apply RTC.head
-  apply SmallStep.seq_skip
   apply RTC.head
-    apply SmallStep.whileDo
+    apply SmallStep.seq_skip
     apply RTC.head
-      apply SmallStep.if_false
-      simp
-     simp
-      apply RTC.refl
+      apply SmallStep Mold Do
+      apply RTC.head
+        apply SmallStep.if_false
+          simp
+          simp
+            apply RTC.refl
 ```
 
 = 9.6. 小步语义的性质 <section>
 
 = 9.6 小步语义的性质 <1>
 
-我们可以证明，配置 #[#strong[\(S, s\)]] 是最终配置，当且仅当 $S = sin p$ 。这保证了我们没有遗漏任何推导规则，从而小步语义不会卡死。定理表述如下:
+我们可以证明，配置 #[#strong[\(S, s\)]] 是最终配置，当且仅当 $S = "skip" "_" o$ 。这保证了我们没有遗漏任何推导规则，从而小步语义不会卡死。定理表述如下:
 
-```txt
-theorem SmallStep_final (S s) :
-    (¬ ∃T t, (S, s) ⇒ (T, t)) ↔ S = Stmt.skip
+```python
+theorem SmallStep_final (S s):
+    (- ∃ T t, (S, s) ⇒ (T, t)) ↔ S = Stmt.skip
 ```
 
 证明对 S 进行结构归纳。
@@ -433,32 +419,32 @@ theorem SmallStep_final (S s) :
 
 ```txt
 theorem SmallStep_deterministic {Ss Ll Rr}
-      (hl : Ss ⇒ Ll) (hr : Ss ⇒ Rr) :
+    (hl : Ss ⇒ Ll) (hr : Ss ⇒ Rr) :
     Ll = Rr
 ```
 
 证明对 #[#strong[hl]] 或 #[#strong[hr]] 进行规则归纳。
 
-Terminate对于小步语义，若从配置 $( sans(S) _ ( circle.tiny ) , sans(s) _ ( circle.tiny ) )$ 出发的所有执行均有限，则称其终止:\($S _ ( 0 ) , s _ ( 0 ) => ( S _ ( 1 ) , s _ ( 1 ) ) => dots.c => ( S _ ( n ) , s _ ( n ) ) _ ( 0 )$ 。若存在无限链 $( sans(S) _ ( 0 ) , sans(S) _ ( 0 ) ) => ( sans(S) _ ( 1 ) , sans(S) _ ( 1 ) )$ Non-Terminate $=> dots.c$ ，则称其#[#strong[非终止]]。整个编程语言在所有配置均终止时才是终止的。取 #[#strong[S₀ := Stmt.whileDo \(fun \_ ↦ True\) Stmt.skip]] 可以轻易说明 WHILE 语言是非终止的:对任意 $S _ ( circle.tiny )$ ，有
+Terminate对于小步语义，若从配置 $(S_(0), s_(0))$ 出发的所有执行均有限，则称其终止:\($S_( theta ), s_( theta ) => (S_(1), s_(1)) => dots.c => (S_(n), s_(n))$ 。若存在无限链 $(S_( theta ), S_( theta )) => (S_(1), S_(1))$ Non-Terminate $=> dots.c$ ，则称其#[#strong[非终止]]。整个编程语言在所有配置均终止时才是终止的。取 #[#strong[S₀ := Stmt.whileDo \(fun \_ ↦ True\) Stmt.skip]] 可以轻易说明 WHILE 语言是非终止的:对任意 $S_( o d o t )$ ，有
 
 
-$ ( sans(S) _ ( circle.tiny ) , sans(S) _ ( circle.tiny ) ) => ( sans(S) _ ( circle.tiny ) , sans(S) _ ( circle.tiny ) ) => ( sans(S) _ ( circle.tiny ) , sans(S) _ ( circle.tiny ) ) => dots.c $
+$ (S _ ( circle.tiny ), s _ ( circle.tiny )) => (S _ ( circle.tiny ), s _ ( circle.tiny )) => (S _ ( circle.tiny ), s _ ( circle.tiny )) => dots $
 
 
 Inversion Rule我们可以为小步语义定义#[#strong[反转规则]]，例如:
 
 
-$ & (sans(S) ; sans(T), sans(s)) => sans(U t) <-> & ( exists sans(S)' sans(t), (sans(S), sans(s)) => (sans(S)', sans(t)) and sans(U t) = (sans(S)' ; sans(T), sans(t))) & or (sans(S) = sans(S) sans(t) sans(m) sans(t) . sans(s) sans(k) sans(i) sans(p) and sans(U t) = (sans(T), sans(s))) $
+$ (S; T, s) => U t <-> \ ( exists S ^ (') t, (S, s) => (S ^ ('), t) and U t = (S ^ ('); T, t)) \ v (S = "Stmt.skip" and U t = (T, s)) $
 
 
 
-$ ( sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(sans(m a t h s f sans(sans(sans(sans(m a t h s f sans(sans(m a t h s f sans(m a t h))))))))))))))))))))))))))))))))) $
+$ "@[simp] theorem SmallStep _ if _ Iff (B S Ts Us):" \ quad "(Stmt.ifThenElse B S T, s)" => "Us" <-> \ quad "(Bs ∧ Us = (S, s)) ∨ (∃ Bs ∧ Us = (T, s))" $
 
 
 更根本的结果是大步语义与小步语义之间的等价性:
 
 
-$ ( mono(t h e o r e m ~ B i g S t e p "_" I f f "_" R T C "_" S m a l l S t e p ~ ( S s ~ t ) ~ :) ) ( sans(S s) ==> sans(t) <-> sans(S s) => s t a r quad ( mono(S t m t "_" s k i p "_" t) ) ) $
+$ "theorem BigStep _ Iff _ RTC _ SmallStep (Ss t):" \ upright(S s) & ==> upright(t) <-> upright(S s) => * ("Stmt.skip, t") $
 
 
 回顾一下，#[#strong[⇒\*]] 表示小步谓词 ⇒ 的#[#strong[自反传递闭包]]。该定理的证明超出了本课程Concrete Semantics: With Isabelle\/HOL的范围，详见#[#strong[《具体语义:Isabelle\/HOL 描述》]]\[23\] 第 7 章，或本章的演示文件。

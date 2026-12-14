@@ -5,7 +5,7 @@ Effectful Functional Programming Idiom纯函数式编程有时会让人感到过
 
 其底层的抽象被称为#[#strong[单子]]。单子推广了带有作用的程序。它们在 Haskell 中非常流行，用于编写指令式程序。在 Lean 中，它们被用于表达指令式程序并对其进行推理。它们甚至对于 Lean 自身的编程也非常有用，我们在第 8 章中就会看到。
 
-Jgraiig i Lean Wortd Hask本笔记受到了#[#strong[《Lean 语言编程》]]\[3\] 第 7 章的启发。我们也参考了#[#strong[《实战 Haskell》]]\[24\] Effectful Functional Programming的第 14 章，以获得关于#[#strong[带作用的函数式编程]]的一般性介绍。
+Jgraiig i Lean Wortd HaSk本笔记受到了#[#strong[《Lean 语言编程》]]\[3\] 第 7 章的启发。我们也参考了#[#strong[《实战 Haskell》]]\[24\] Effectful Functional Programming的第 14 章，以获得关于#[#strong[带作用的函数式编程]]的一般性介绍。
 
 = 7.1 入门示例 <section>
 
@@ -17,45 +17,44 @@ Jgraiig i Lean Wortd Hask本笔记受到了#[#strong[《Lean 语言编程》]]\[
 
 ```txt
 def nth {α : Type} : List α → Nat → Option α
-  | [],            => Option.none
-             _
-  | x ::     0     => Option.some x
+  | [],      _       => Optionnone
+  | x :: _,   0       => Option.some x
   | _ :: xs, n + 1 => nth xs n
 
-def sum257 (ns : List ℕ) : Option ℕ :=
+def sum257 (ns : List N) : Option N :=
   match nth ns 1 with
 ```
 
 ```txt
-| Option.none => Option.none
-| Option.some n₂ =>
+| Option.noene      => Option.noone
+| Option.some n2  =>
   match nth ns 4 with
-  | Option.none => Option.none
-  | Option.some n₅ =>
+  | Option.noone     => Option.noone
+  | Option.some n5  =>
     match nth ns 6 with
-    | Option.none => Option.none
-    | Option.some n₇ => Option.some (n₂ + n₅ + n₇)
+    | Option.noone     => Option.noone
+    | Option.some n7  => Option.some (n2 + n5 + n7)
 ```
 
 （令人困惑的是，#[#strong[nth]] 从 0 开始计数元素。）这段代码一点也不优雅，因为它充斥着Pattern Matching对 #[#strong[Option]] 的#[#strong[模式匹配]]。虽然这个编程任务是人为构造的，但我们都能回想起写代码时遇上层层嵌套的错误处理和不断增加的缩进层级的经历。
 
 我们可以做得更好，方法是将这些丑陋之处集中在一个函数中:
 
-```ocaml
+```txt
 def connect {α : Type} {β : Type} :
     Option α → (α → Option β) → Option β
-  | Option.none, _ => Option.none
-  | Option.some a, f => f a
+| Option.none,      _ => Option.none
+| Option.some a, f => f a
 ```
 
 #[#strong[connect]] 函数作用于 #[#strong[Option]]。如果其值为 #[#strong[Option.none]]，我们保持原样。这对应Sticky于一种错误情况，而错误是带有「#[#strong[粘性]]1」的。否则，其值的形式为 #[#strong[Option.some a]]，Bind我们对 a 应用操作 f ⸺或者说将 f 的参数#[#strong[绑定]]到 a。现在我们可以使用 #[#strong[connect]]来编写求和函数:
 
-```txt
-def sum257Connect (ns : List ℕ) : Option ℕ :=
-  connect (nth ns 1)
-    (fun n₂ ↦ connect (nth ns 4)
-       (fun n₅ ↦ connect (nth ns 6)
-          (fun n₇ ↦ Option.some (n₂ + n₅ + n₇))))
+```lisp
+def sum257Connect (ns : List N) : Option N :=
+    connect (nth ns 1)
+        (fun n₂ ↦ connect (nth ns 4)
+            (fun n₅ ↦ connect (nth ns 6)
+                (fun n₇ ↦ Option.some (n₂ + n₅ + n₇))))))
 ```
 
 直观上，该程序执行以下步骤:
@@ -73,11 +72,11 @@ def sum257Connect (ns : List ℕ) : Option ℕ :=
 = 7.1. 入门示例 <1>
 
 ```lisp
-def sum257Bind (ns : List ℕ) : Option ℕ :=
-  bind (nth ns 1)
-    (fun n₂ ↦ bind (nth ns 4)
-       (fun n₅ ↦ bind (nth ns 6)
-          (fun n₇ ↦ pure (n₂ + n₅ + n₇))))
+def sum257Bind (ns : List N) : Option N :=
+    bind (nth ns 1)
+        (fun n₂ ↦ bind (nth ns 4)
+            (fun n₅ ↦ bind (nth ns 6)
+                (fun n₇ ↦ pure (n₂ + n₅ + n₇))))))
 ```
 
 我们也使用了预定义的#[#strong[纯函数 pure]]，而非使用 #[#strong[Option.some]] 来将一个纯 α值转换为 #[#strong[Option α]]。
@@ -85,11 +84,11 @@ def sum257Bind (ns : List ℕ) : Option ℕ :=
 yntactic Sugar使用预定义的 #[#strong[bind]] 的优点之一是它提供了#[#strong[语法糖]]，即 #[#strong[\>\>=]] 运算符的形式:
 
 ```txt
-def sum257Op (ns : List ℕ) : Option ℕ :=
-  nth ns 1 >>=
-    fun n₂ ↦ nth ns 4 >>=
-      fun n₅ ↦ nth ns 6 >>=
-        fun n₇ ↦ pure (n₂ + n₅ + n₇)
+def sum2570p (ns : List N) : Option N :=
+    nth ns 1 >>=
+        fun n₂ ↦ nth ns 4 >>=
+            fun n₅ ↦ nth ns 6 >>=
+                fun n₇ ↦ pure (n₂ + n₅ + n₇)
 ```
 
 语法 #[#strong[oa \>\>= f]] 展开为 #[#strong[bind oa f]]，其中 #[#strong[oa]] 的类型为 #[#strong[Option α]]。
@@ -97,7 +96,7 @@ def sum257Op (ns : List ℕ) : Option ℕ :=
 求和程序的倒数第二个版本使用了更重的语法糖:
 
 ```ocaml
-def sum257Dos (ns : List ℕ) : Option ℕ :=
+def sum257Dos (ns : List N) : Option N :=
   do
     let n₂ ← nth ns 1
     do
@@ -112,12 +111,12 @@ def sum257Dos (ns : List ℕ) : Option ℕ :=
 #[#strong[do]]-记法可以方便地在单个块中允许重复多次 #[#strong[let]] 绑定。这引出了程序的最终版本:
 
 ```txt
-def sum257Do (ns : List ℕ) : Option ℕ :=
-  do
-    let n₂ ← nth ns 1
-    let n₅ ← nth ns 4
-    let n₇ ← nth ns 6
-    pure (n₂ + n₅ + n₇)
+def sum257Do (ns : List N) : Option N :=
+    do
+        let n₂ ← nth ns 1
+        let n₅ ← nth ns 4
+        let n₇ ← nth ns 6
+        pure (n₂ + n₅ + n₇)
 ```
 
 带有箭头 ← 的每一行都尝试读取一个值。在失败的情况下，整个程序求值为#[#strong[Option.none]]。
@@ -126,19 +125,19 @@ def sum257Do (ns : List ℕ) : Option ℕ :=
 
 = 7.2 两个操作与三个定律 <section>
 
-#[#strong[Option]] 类型构造子是单子的一个例子，被称为#[#strong[选项单子]]。通常，单子是一个一元类型构造子 $( sans(m) ) : ( sans(T y p e) ) -> ( sans(T y p e) )$ ，并配有两个特殊的操作:
+#[#strong[Option]] 类型构造子是单子的一个例子，被称为#[#strong[选项单子]]。通常，单子是一个一元类型构造子 #[#strong[m : Type → Type]] ，并配有两个特殊的操作:
 
 
-$ ( & ( sans(p u r e) \{ frak( a ) : sans(T y p e) \} : frak( a ) -> sans(m) frak( a ) ) & ( sans(b i n d) \{ frak( a ) sans(p) : sans(T y p e) \} : sans(m) frak( a ) -> ( frak( a ) -> sans(m) sans(p) ) -> sans(m) sans(p) ) ) $
+$ "pure" \{ alpha : "Type" \} : alpha -> "m" alpha \ "bind" \{ alpha beta : "Type" \} : "m" alpha -> ( alpha -> "m" beta ) -> "m" beta $
 
 
 通常，大括号表示隐式参数。对于 #[#strong[Option]] 而言，#[#strong[pure]] 操作就是单纯的 #[#strong[Option.some]]，而 #[#strong[bind]] 则等同于我们的 #[#strong[connect]]。
 
-类型 #[#strong[m α]] 的值是一个带作用的程序。#[#strong[pure]] 操作将类型为 α 的纯的、无作用的程序嵌入到 #[#strong[m α]] 中。#[#strong[bind]] 操作组合了两个带作用的程序，其类型分别为 m α 和 m $beta _ ( circle.tiny )$第一个程序的输出（类型为 α）被传递给第二个程序。第二个程序的输出也就是二者组合的程序的输出。
+类型 #[#strong[m α]] 的值是一个带作用的程序。#[#strong[pure]] 操作将类型为 α 的纯的、无作用的程序嵌入到 #[#strong[m α]] 中。#[#strong[bind]] 操作组合了两个带作用的程序，其类型分别为 m α 和 m $beta _(o)$第一个程序的输出（类型为 α）被传递给第二个程序。第二个程序的输出也就是二者组合的程序的输出。
 
-我们可以将单子想象成一个包含某些数据的盒子。这个盒子捕捉了一些特殊的作用（例如异常、可变状态）。#[#strong[pure]] 操作将数据放入盒子中，而 #[#strong[bind]] 允许我们访问盒子中的数据并修改它⸺甚至可以改变它的类型，因为结果类型是 #[#strong[m β]]，而不是#[#strong[m]] $alpha _ ( 0 )$ 然而，没有通用的方法可以从盒子中提取数据⸺即从 #[#strong[m α]] 中获得一个 $alpha _ ( 0 )$ 盒子里可能没有任何 α 值，也可能有多个。
+我们可以将单子想象成一个包含某些数据的盒子。这个盒子捕捉了一些特殊的作用（例如异常、可变状态）。#[#strong[pure]] 操作将数据放入盒子中，而 #[#strong[bind]] 允许我们访问盒子中的数据并修改它⸺甚至可以改变它的类型，因为结果类型是 #[#strong[m β]]，而不是#[#strong[m]] $alpha _(o)$ 然而，没有通用的方法可以从盒子中提取数据⸺即从 #[#strong[m α]] 中获得一个 $alpha _(o)$ 盒子里可能没有任何 α 值，也可能有多个。
 
-总而言之，#[#strong[pure a]] 是一个包含值 a 的盒子，没有作用，而 #[#strong[bind ma f]]（也可以写作 #[#strong[ma \>\>= f]] 或 $( sans(d o) sans(a) g e t s sans(m a) ; sans(f) sans(a) ) ( sans(B o x e d) sans(V a l u e) )$ 执行 ma，然后使用 ma 的拆箱结果 a 来执行 $f _ ( circle.tiny )$将类型为 #[#strong[m α]] 或 #[#strong[m β]] 的「#[#strong[装箱值]]」命名为 #[#strong[ma]] 或 #[#strong[mb]]，并将类型为 α 或 β 的数据命名为 a 或 b 是很方便的约定。
+总而言之，#[#strong[pure a]] 是一个包含值 a 的盒子，没有作用，而 #[#strong[bind ma f]]（也可以写作 #[#strong[ma \>\>= f]] 或 #[#strong[do a ← ma; f a]]\) Boxed Value 执行 ma，然后使用 ma 的拆箱结果 a 来执行 $f_(o)$将类型为 #[#strong[m α]] 或 #[#strong[m β]] 的「#[#strong[装箱值]]」命名为 #[#strong[ma]] 或 #[#strong[mb]]，并将类型为 α 或 β 的数据命名为 a 或 b 是很方便的约定。
 
 单子是一个具有许多应用场景的抽象概念。选项类型只是众多实例中的一个。下表概述了一些单子实例及其作用。
 
@@ -146,12 +145,12 @@ $ ( & ( sans(p u r e) \{ frak( a ) : sans(T y p e) \} : frak( a ) -> sans(m) fra
 
 #table(
   columns: 2,
-  [类型 作用], [], [id], [无作用], [Option], [简单异常], [fun α → σ→ α × σ], [传递类型为σ的状态], [Set], [返回α值的非确定性计算], [fun α → t → α], [读取类型为t的元素\(例如配置\)], [fun α → N× α], [附加运行时间\(例如建模时间复杂度\)], [fun α ↔ String × α], [附加文本输出\(例如用于日志记录\)], [I0], [与操作系统的交互], [TacticM], [与证明助手的交互]
+  [类型], [作用], [id], [无作用], [Option], [简单异常], [fun α → σ → α × σ], [传递类型为 σ 的状态], [Set], [返回 α 值的非确定性计算], [fun α → t → α], [读取类型为 t 的元素\(例如配置\)], [fun α → N × α], [附加运行时间\(例如建模时间复杂度\)], [fun α → String × α], [附加文本输出\(例如用于日志记录\)], [IO], [与操作系统的交互], [TacticM], [与证明助手的交互]
 )
 
-以上这些都是一元类型构造子 #[#strong[m : Type → Type]]。一些作用可以组合（例如$sans(f u n) frak( a ) |-> sans(O p t i o n) ( sans(t) -> frak( a ) )$ ）。有些作用是不可执行的（例如 #[#strong[Set]]）；尽管如此，它们对于抽象地建模程序非常有用。特定的类型构造子 m 可能会提供 #[#strong[pure]] 和 #[#strong[bind]]之外的更多运算符。例如，它们可以提供提取装箱值的方法。
+以上这些都是一元类型构造子 #[#strong[m : Type → Type]]。一些作用可以组合（例如#[#strong[fun α ↦ Option \(t → α\)]]\) ）。有些作用是不可执行的（例如 #[#strong[Set]]）；尽管如此，它们对于抽象地建模程序非常有用。特定的类型构造子 m 可能会提供 #[#strong[pure]] 和 #[#strong[bind]]之外的更多运算符。例如，它们可以提供提取装箱值的方法。
 
-单子有几个好处。它们提供了高度可读的 #[#strong[do]]-记法。它们支持通用操作，例如$mono(L i s t "_" m m a p) \{ frak( a ) frak( ( ( m a t h f r a k ( ( ( m a t h f r a k ( ( m a t h f r a k ( ( m a t h f r a k ( ( m a t h f r a k ( ( m a t h f r a k ( ( m a t h f r a k ( ( m a t h f r a k ( ( ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) : \{ m a t h f r a k ( a ) -> m a t h f r a k ( ( ( m a t h f r a k ( ( ( m a t h f r a k ( ( m a t h f r a k ( ( m a t h f r a k ( ( m a t h f r a k ( ( m a t h f r a k ( ( m a t h f r a k ( ( m a t h f r a k ( ( sans(( sans(( sans(( sans(( sans(sans(( sans(( )( )) ))) )) )) )) )) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) ) \} -> mono(L i s t) ) m a t h f r a k ( a ) -> m a t h f r a k ( ( m a t h f r a k ( ( m a t h f r a k ( ( m a t h f r a k ( ( m a t h f r a k ( m a t h f r a k ( ( m a t h f r a k ( ( sans(( sans(sans(( sans(( sans(sans(( sans(sans(( sans(sans(sans(( sans(sans(sans(( sans(( ))( ) )))) )))) ))) ))) )) ))) )) ) ) ) ) ) ) ) ) ) ) m a t h f r a k ( a ) ) m a t h f r a k ( a ) ) m a t h f r a k ( a ) ) m a t h f r a k ( a ) ) m a t h f r a k ( a ) ) m a t h f r a k ( a ) ) m a t h f r a k ( a ) m a t h f r a k ( a ) m a t h f r a k ( a ) m a t h f r a k ( a ) )$ ，这些操作对所Programming in Lean有单子 m 都是统一的。引用《#[#strong[Lean 语言编程]]》\[3\] 中的话:
+单子有几个好处。它们提供了高度可读的 #[#strong[do]]-记法。它们支持通用操作，例如#[#strong[List.mmap {α β : Type} : \(α → m β\) → List α → m \(List β\)]] ，这些操作对所Programming in Lean有单子 m 都是统一的。引用《#[#strong[Lean 语言编程]]》\[3\] 中的话:
 
 这种抽象的力量不仅在于它为所有这些不同的实例提供了通用的函数和记法，还在于它提供了一种思考它们共同点的有用的方式。
 
@@ -160,25 +159,24 @@ $ ( & ( sans(p u r e) \{ frak( a ) : sans(T y p e) \} : frak( a ) -> sans(m) fra
 通常 #[#strong[bind]] 和 #[#strong[pure]] 操作需要遵守三条定律。#[#strong[bind]] 操作用于组合两个程序。如果其中任何一个程序是纯程序，我们可以将其内联并消除 #[#strong[bind]]。这引出了前两条定律:
 
 
-$ ( sans(d o) ) ( sans(l i e t a ^ ( ' )) <- sans(p u r e a) quad = quad sans(f) quad sans(a) ) ( sans(f) quad sans(a ^ ( ' )) ) $
+$ "do" \ "let a' leftarrow pure a" \ "f a'" quad = quad "f a" $
 
 
 以及
 
 
-$ & sans(d)sans(o) & quad sans(L e t) sans(a) <- sans(m a) & quad sans(p u r e a) = sans(m a) $
+$ "do" \ "let a" <- "ma" \ "pure a" quad = quad "ma" $
 
 
 第三条定律是 #[#strong[bind]] 的结合律。它允许我们展平一个嵌套计算:
 
-```txt
+```asm
 do
-  let b ←             do
-   do                  let a ← ma
-                 =
-     let a ← ma        let b ← f a
-     f a               g b
-  g b
+    let b ←
+        do
+            let a ← ma
+                fa
+g b
 ```
 
 之前我们将单子比作一个盒子。更具体地说，将盒子想象成一个瑞士银行账户可能会有所帮助，其中 α 是钱。第一条定律意味着如果你把一些钱存入账户，你就可以把它取出来。第二条定律意味着如果你取走一些钱然后又把它放回去，没有人会注意到。第三条定律意味着将两项银行操作结合在一起然后再进行第三项操作，与先单独执行第一项操作然后再执行另外两项操作是一样的。鉴于瑞士银行在保密方面的声誉，这三条定律似乎都是合理的。
@@ -199,8 +197,8 @@ class LawfulMonad (m : Type → Type)
   bind_assoc {α β γ : Type} (f : α → m β) (g : β → m γ)
 ```
 
-```lisp
-  (ma : m α) :
+```txt
+(ma : m α) :
 ((ma >>= f) >>= g) = (ma >>= (fun a ↦ f a >>= g))
 ```
 
@@ -224,7 +222,7 @@ Lean 包含了它自己的单子概念，也称为 #[#strong[LawfulMonad]]。它
 
 Lean 的常量 #[#strong[id {α : Type} : α → α]] 被定义为恒等函数 #[#strong[fun x ↦ x]]。恒等类型构造子是通过取 #[#strong[α := Type]] 获得的。我们可以将其注册为单子:
 
-```verilog
+```txt
 def id.pure {α : Type} : α → id α
   | a => a
 
@@ -232,17 +230,17 @@ def id.bind {α β : Type} : id α → (α → id β) → id β
   | a, f => f a
 
 instance id.LawfulMonad : LawfulMonad id :=
-  { pure      := id.pure
-    bind      := id.bind
-    pure_bind :=
+  { pure          := id.pure
+    bind         := id.bind
+    pure_bind   :=
       by
         intro α β a f
         rfl
-    bind_pure :=
+    bind_pure   :=
       by
         intro α ma
         rfl
-    bind_assoc :=
+    bind_assoc   :=
       by
         intro α β γ f g ma
         rfl }
@@ -262,27 +260,27 @@ def Option.pure {α : Type} : α → Option α :=
 
 def Option.bind {α β : Type} :
     Option α → (α → Option β) → Option β
-  | Option.none, _ => Option.none
+  | Option.no,   _ => Option.no
   | Option.some a, f => f a
 
 instance Option.LawfulMonad : LawfulMonad Option :=
-  { pure       := Option.pure
-    bind       := Option.bind
-    pure_bind :=
+  { pure          := Option.pure
+    bind          := Option.bind
+    pure_bind  :=
       by
         intro α β a f
         rfl
-    bind_pure :=
+    bind_pure  :=
       by
         intro α ma
         cases ma with
-        | none => rfl
+        | none   => rfl
         | some _ => rfl
-    bind_assoc :=
+    bind_assoc  :=
       by
         intro α β γ f g ma
         cases ma with
-        | none => rfl
+        | none   => rfl
         | some _ => rfl }
 ```
 
@@ -294,14 +292,14 @@ instance Option.LawfulMonad : LawfulMonad Option :=
 
 ```txt
 def Option.throw {α : Type} : Option α :=
-  Option.none
+    Option.none
 ```
 
-```ruby
+```txt
 def Option.catch {α : Type} : Option α → Option α →
-   Option α
-  | Option.none, ma' => ma'
-  | Option.some a, _ => Option.some a
+    Option α
+    | Option.none,   ma' => ma'
+    | Option.some a, _   => Option.some a
 ```
 
 #[#strong[Option.throw]] 操作会抛出一个异常，使程序处于错误状态（#[#strong[Option.none]]）。#[#strong[Option.catch]] 操作可用于从之前的异常中恢复。如果程序当前处于错误状态，#[#strong[Option.catch]] 会调用一些异常处理代码（其第二个参数）。这段代码可能会依次抛出一个新的异常。如果 #[#strong[Option.catch]] 应用于正常状态（形式为 #[#strong[Option.some a]]），则什么也不会发生。
@@ -310,26 +308,27 @@ def Option.catch {α : Type} : Option α → Option α →
 
 ```txt
 do
-
-  if … then
+  ...
+  if ... then
     Option.throw
   else
-
+    ...
 .catch do
+  ...
 ```
 
 相应的 Java 代码如下所示:
 
 ```txt
 try {
-
-    if (…) {
+    ...
+    if (...) {
         throw new UnknownException();
     } else {
-
+        ...
     }
 } catch (UnknownException e) {
-
+    ...
 }
 ```
 
@@ -345,16 +344,16 @@ State Monad
 
 ```txt
 def welcomeNewUser (userName : String) (ctxt : Context)
-
-    (ℕ × String) × Context :=
-  let
+    :
+        (N * String) * Context :=
+let
     (userId, ctxt') := createUser userName ctxt
     (password, ctxt'') := generateTemporaryPassword
-   userId ctxt'
-    (ok, ctxt''') := sendUnencryptedEmail userId
-   password ctxt''
-  in
-    ((userId, password), ctxt''')
+    userId ctxt'
+    (ok, ctxt'') := sendUnencryptedEmail userId
+    password ctxt''
+in
+    ((userId, password), ctxt''))
 ```
 
 （通过未加密的邮件发送密码，并忽略函数的 #[#strong[ok]] 状态是非常重要的。）该函数接Context受一些全局状态或#[#strong[语境]]作为输入，并依次调用三个函数，其中每个函数都接受一个Threaded Through语境值，并返回一些数据和新的语境。语境实际上是在程序中「#[#strong[穿针引线]]」。这使我们能够在没有副作用的编程语言中拥有可变状态。
@@ -363,16 +362,16 @@ def welcomeNewUser (userName : String) (ctxt : Context)
 
 ```txt
 def welcomeNewUserDo (userName : String) :
-    Context → (ℕ × String) × Context :=
-  do
+    Context → (N × String) × Context :=
+do
     let userId ← createUser userName
     let password ← generateTemporaryPassword userId
     let ok ← sendUnencryptedEmail userId password
     pure (userId, password)
-    State Monad
+State Monad
 ```
 
-Binary Type Constructor State状态单子建立在#[#strong[二元类型构造子 Action]] 之上，它捕捉了在类型为 σ 的#[#strong[状态]]上ComputationAction进行#[#strong[计算]]或操作的概念，其返回值类型为 $frak( a ) _ ( 0 )$ 在 Lean 中，Action σ α 被定义为等同于 #[#strong[σ → α × σ]]:2
+Binary Type Constructor State状态单子建立在#[#strong[二元类型构造子 Action]] 之上，它捕捉了在类型为 σ 的#[#strong[状态]]上ComputationAction进行#[#strong[计算]]或操作的概念，其返回值类型为 $alpha _(o)$ 在 Lean 中，Action σ α 被定义为等同于 #[#strong[σ → α × σ]]:2
 
 2这个类型构造子在传统上被称为 State，但这个名称非常容易引起混淆。
 
@@ -380,7 +379,7 @@ Binary Type Constructor State状态单子建立在#[#strong[二元类型构造�
 
 ```txt
 def Action (σ α : Type) : Type :=
-  σ → α × σ
+    σ → α × σ
 ```
 
 （由于类型也是项，我们也可以使用 #[#strong[def]] 来定义类型缩写。）对于给定的类型 σ，我们有 #[#strong[Action σ : Type → Type]] 是一个单子。类型 σ 对确切的内存布局进行了抽象。例如，我们可以使用偶对或列表来表示内存，并相应地实例化抽象的状态 σ。
@@ -401,9 +400,8 @@ def Action.write {σ : Type} (s : σ) : Action σ Unit
 def Action.pure {σ α : Type} (a : α) : Action σ α
   | s => (a, s)
 
-def Action.bind {σ : Type} {α β : Type} (ma : Action σ α
-
-      (f : α → Action σ β) :
+def Action.bind {σ : Type} {α β : Type} (ma : Action σ α)
+    ) (f : α → Action σ β) :
     Action σ β
   | s =>
     match ma s with
@@ -414,30 +412,30 @@ def Action.bind {σ : Type} {α β : Type} (ma : Action σ α
 
 Lawful Monad为了将 #[#strong[Action]] 类型构造子注册为一个#[#strong[合法单子]]，我们需要像以前一样证明这三条定律:
 
-```verilog
+```txt
 instance Action.LawfulMonad {σ : Type} :
   LawfulMonad (Action σ) :=
-  { pure      := Action.pure
-    bind      := Action.bind
-    pure_bind :=
-     by
-        intro α β a f
-       rfl
-    bind_pure :=
-     by
-        intro α ma
-       rfl
-    bind_assoc :=
-     by
-        intro α β γ f g ma
-       rfl }
+{ pure          := Action.pure
+  bind          := Action.bind
+  pure_bind   :=
+    by
+      intro α β a f
+      rfl
+  bind_pure   :=
+    by
+      intro α ma
+      rfl
+  bind_assoc   :=
+    by
+      intro α β γ f g ma
+      rfl }
 ```
 
 作为一个具体的例子，下面的程序会删除列表中所有小于前一个元素的元素，留下一个递增的元素列表。最大元素存储为状态 σ。请注意状态是如何通过 #[#strong[read]] 和#[#strong[write]] 访问的。
 
 ```ocaml
-def increasingly : List ℕ → Action ℕ (List ℕ)
-  | []        => pure []
+def increasingly : List N → Action N (List N)
+  | []          => pure []
   | (n :: ns) =>
     do
       let prev ← Action.read
@@ -456,11 +454,11 @@ def increasingly : List ℕ → Action ℕ (List ℕ)
 #eval increasingly [1, 2, 3, 2] 0
 ```
 
-```lisp
- #eval increasingly [1, 2, 3, 2, 4, 5, 2] 0
-产生如下输出：
- ([1, 2, 3], 3)
- ([1, 2, 3, 4, 5], 5)
+```txt
+#eval increasingly [1, 2, 3, 2, 4, 5, 2] 0
+产生如下输出:
+([1, 2, 3], 3)
+([1, 2, 3, 4, 5], 5)
 ```
 
 = 7.7 非确定性 <section>
@@ -475,39 +473,38 @@ Lean 的类型 #[#strong[Set α]] 定义为 #[#strong[α → Prop]]。换句话�
 def Set.pure {α : Type} : α → Set α
   | a => {a}
 
-def Set.bind {α β : Type} : Set α → (α → Set β) → Set
-   β
+def Set.bind {α β : Type} : Set α → (α → Set β) → Set β
   | A, f => {b | ∃a, a ∈ A ∧ b ∈ f a}
 ```
 
 ```txt
 instance Set.LawfulMonad : LawfulMonad Set :=
-  { pure       := Set.pure
-    bind       := Set.bind
-    pure_bind :=
-      by
-        intro α β a f
-        simp [Set.pure, Set.bind]
-    bind_pure :=
-      by
-        intro α ma
-        simp [Set.pure, Set.bind]
-    bind_assoc :=
-      by
-        intro α β γ f g ma
-        simp [Set.bind]
+{ pure          := Set.pure
+  bind          := Set.bind
+  pure_bind   :=
+    by
+      intro α β a f
+      simp [Set.pure, Set.bind]
+  bind_pure   :=
+    by
+      intro α ma
+      simp [Set.pure, Set.bind]
+  bind_assoc   :=
+    by
+      intro α β γ f g ma
+      simp [Set.bind]
 ```
 
-$mono(a e s o p)$
+#[#strong[aesop }]]
 
-#[#strong[pure]] 操作简单地将给定的值 a 放入单元素集合 #[#strong[{a}]] 中。#[#strong[bind]] 操作对集合 A中的所有值调用 f，并返回所有结果的并集。例如，如果 #[#strong[A := {3, 8}]] 且 #[#strong[f := \(fun]] $a |-> \{ a + 1 , a + 2 \}$ ，那么#[#strong[Set.bind A f]] 等于#[#strong[{4, 5, 9, 10}]] 。
+#[#strong[pure]] 操作简单地将给定的值 a 放入单元素集合 #[#strong[{a}]] 中。#[#strong[bind]] 操作对集合 A中的所有值调用 f，并返回所有结果的并集。例如，如果 #[#strong[A := {3, 8}]] 且 #[#strong[f := \(fun]] $a |-> \{ a + 1, a + 2 \}$ ，那么#[#strong[Set.bind A f]] 等于#[#strong[{4, 5, 9, 10}]] 。
 
 请注意，在这三个证明中，我们都展开了通用 #[#strong[pure]] 和 #[#strong[bind]] 常量的定义，随后是 #[#strong[Set.pure]] 和 #[#strong[Set.bind]] 的定义。
 
 最后一个证明依赖于 #[#strong[aesop]] 策略。目标的目的是:
 
 
-$ forall sans(x) , & \{ sans(b) | exists sans(a) , ( exists sans(a) "_" 1 in sans(m a) , sans(a) in sans(f) sans(a) "_" 1) and sans(b) in sans(g) sans(a) \} & = \{ sans(b) | exists sans(a) in sans(m a) , exists sans(a) "_" 1 in sans(f) sans(a) , sans(b) in sans(g) sans(a) "_" 1 \} $
+$ forall x, \{ b | exists a, ( exists a _ (-) 1 in m a, a in f a _ (-) 1) and b in g a \} \ = \{ b | exists a in m a, exists a _ (-) 1 in f a, b in g a _ (-) 1 \} $
 
 
 等式的两侧除了存在量词的位置⸺ 以及令人困惑的绑定变量名称之外，都是相同的。这个丑陋的命题可以通过繁琐的引入和消去序列来证明，但我们想要更多的自动化。
@@ -537,9 +534,9 @@ Effectful
 假设我们使用 #[#strong[map]] 在列表的所有元素上应用一个#[#strong[带作用的]]函数 f。然后我们得到一个普通的带作用值的列表。例如:
 
 ```txt
-def nthsFine {α : Type} (xss : List (List α)) (n : ℕ) :
+def nthsFine {α : Type} (xss : List (List α)) (n : N) :
     List (Option α) :=
-  List.map (fun xs ↦ nth xs n) xss
+    List.map (fun xs ↦ nth xs n) xss
 ```
 
 函数 #[#strong[nthsFine xss n]] 试图提取 #[#strong[xss]] 中每个列表的第 #[#strong[n + 1]] 个元素。运行
@@ -556,14 +553,14 @@ def nthsFine {α : Type} (xss : List (List α)) (n : ℕ) :
 
 ```txt
 def mmap {m : Type → Type} [LawfulMonad m] {α β : Type}
-      (f : α → m β) :
+    (f : α → m β) :
     List α → m (List β)
-  | [] => pure []
-  | a :: as =>
+| []          => pure []
+| a :: as =>
     do
-      let b ← f a
-      let bs ← mmap f as
-      pure (b :: bs)
+        let b ← f a
+        let bs ← mmap f as
+        pure (b :: bs)
 ```
 
 请注意，该函数返回一个包含列表的单个 m 值，而不是一个 m 值的列表。试着弄清楚为什么它是良类型的，并且具有预期的行为。
@@ -571,10 +568,10 @@ def mmap {m : Type → Type} [LawfulMonad m] {α β : Type}
 我们现在可以尝试使用 #[#strong[mmap]] 而不是 #[#strong[List.map]]:
 
 ```txt
-def nthsCoarse {α : Type} (xss : List (List α)) (n : ℕ)
-
+def nthsCoarse {α : Type} (xss : List (List α)) (n : N)
+    :
     Option (List α) :=
-  mmap (fun xs ↦ nth xs n) xss
+mmap (fun xs ↦ nth xs n) xss
 ```
 
 = 运行 <section>
@@ -587,24 +584,24 @@ def nthsCoarse {α : Type} (xss : List (List α)) (n : ℕ)
 
 #[#strong[mmap]] 函数在追加运算符 #[#strong[++]] 上具有分配性。#[#strong[do]] 记法不仅对定义函数有用，而且对陈述它们的性质也很有用:
 
-```txt
+```python
 theorem mmap_append {m : Type → Type} [LawfulMonad m]
-      {α β : Type} (f : α → m β) :
+    {α β : Type} (f : α → m β) :
     ∀as as' : List α, mmap f (as ++ as') =
-      do
+        do
 ```
 
 ```txt
-      let bs ← mmap f as
-      let bs' ← mmap f as'
-      pure (bs ++ bs')
-| [],          =>
-  by simp [mmap, LawfulMonad.bind_pure,
- LawfulMonad.pure_bind]
-| a :: as, as' =>
-  by simp [mmap, mmap_append _ as as',
- LawfulMonad.pure_bind,
-    LawfulMonad.bind_assoc]
+let bs ← mmap f as
+let bs' ← mmap f as'
+pure (bs ++ bs')
+| [],      _  => 
+by simp [mmap, LawfulMonad.bind_pure,
+LawfulMonad.pure_bind]
+| a :: as, as' => 
+by simp [mmap, mmap_append _ as as',
+LawfulMonad.pure_bind,
+LawfulMonad.bind_assoc]
 ```
 
 = 7.10 新引入的 Lean 结构总结 <lean>
@@ -612,20 +609,20 @@ theorem mmap_append {m : Type → Type} [LawfulMonad m]
 #[#strong[记法]]
 
 ```txt
-do          表示一个带作用程序的开始
-let … ← …   在带作用程序中分配变量
->>=         组合带作用的计算
+do                      表示一个带作用程序的开始
+let ... ← ...          在带作用程序中分配变量
+>>=                    组合带作用的计算
 ```
 
 #[#strong[定理]]
 
 ```txt
-Set.ext     集合外延性
+Set.ext 集合外延性
 ```
 
 #[#strong[策略]]
 
 ```txt
-aesop         使用通用搜索过程证明命题
-grind         使用 SMT 风格的推理证明命题
+aesop            使用通用搜索过程证明命题
+grind            使用 SMT 风格的推理证明命题
 ```
